@@ -4,6 +4,7 @@ working-docs/
 # Godot
 .godot/
 /android/
+/build/
 
 # Android builds and signing
 *.apk
@@ -20,6 +21,9 @@ export_credentials.cfg
 
 # Python (docs checks)
 __pycache__/
+
+# Prototype simulation output
+prototypes/core-drop/sim/out/
 
 # Tooling, logs and OS files
 .claude/

@@ -1,6 +1,17 @@
-# Orbital Salvage
+# Collapse Point
 
-Android physics-stacking game built with Godot 4.3+. The requirements are in `working-docs/orbital-salvage-product-requirements-document.md`.
+Android 3D physics packing puzzle built with Godot 4.8. The requirements are in `working-docs/collapse-point-product-requirements-document.md`.
+
+## Run and Test
+
+Needs Godot 4.8 on the PATH as `godot`, and Python 3.
+
+- **First run on a fresh clone:** `godot --headless --path . --import`
+- **Play it:** `godot --path .` (the mouse acts as a finger)
+- **Game tests:** `godot --headless --path . -s addons/gut/gut_cmdln.gd` runs everything in `tests/game/`.
+- **Document checks:** `python3 -m unittest discover -s tests`
+- **Layout:** Game code is in `game/`, plain rules in `game/rules/` and junk data in `game/junk/` (ADR 008, repository layout and rules split).
+- **Third-party code:** Do not edit `addons/gut`.
 
 ## Backlog (Local-Only)
 

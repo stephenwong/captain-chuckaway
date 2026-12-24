@@ -1,0 +1,341 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/game.gd" id="game"]
+[ext_resource type="Script" path="res://game/hold.gd" id="hold"]
+[ext_resource type="Script" path="res://game/held_piece.gd" id="held"]
+[ext_resource type="Script" path="res://game/view_camera.gd" id="camera"]
+[ext_resource type="Script" path="res://game/hud.gd" id="hud"]
+[ext_resource type="Script" path="res://game/pile.gd" id="pile"]
+[ext_resource type="Script" path="res://game/feedback.gd" id="feedback"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.06, 0.07, 0.1, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.8, 0.9, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="Environment" id="next_env"]
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.8, 0.9, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="StyleBoxFlat" id="solid"]
+bg_color = Color(0.2, 0.25, 0.32, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[node name="Game" type="Node3D"]
+script = ExtResource("game")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-65, 35, 0)
+shadow_enabled = true
+
+[node name="Hold" type="Node3D" parent="."]
+script = ExtResource("hold")
+
+[node name="Pile" type="Node3D" parent="."]
+script = ExtResource("pile")
+
+[node name="Held" type="Node3D" parent="."]
+script = ExtResource("held")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+script = ExtResource("camera")
+
+[node name="Hud" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("hud")
+
+[node name="Margins" type="MarginContainer" parent="Hud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 30
+
+[node name="Rows" type="VBoxContainer" parent="Hud/Margins"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Top" type="HBoxContainer" parent="Hud/Margins/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Score" type="Label" parent="Hud/Margins/Rows/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 48
+text = "Scrap 0"
+
+[node name="Next" type="VBoxContainer" parent="Hud/Margins/Rows/Top"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Picture" type="SubViewportContainer" parent="Hud/Margins/Rows/Top/Next"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="NextView" type="SubViewport" parent="Hud/Margins/Rows/Top/Next/Picture"]
+unique_name_in_owner = true
+own_world_3d = true
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(220, 200)
+render_target_update_mode = 1
+
+[node name="NextModel" type="Node3D" parent="Hud/Margins/Rows/Top/Next/Picture/NextView"]
+unique_name_in_owner = true
+rotation_degrees = Vector3(0, 30, 0)
+
+[node name="NextCamera" type="Camera3D" parent="Hud/Margins/Rows/Top/Next/Picture/NextView"]
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 2.5, 4.33)
+environment = SubResource("next_env")
+fov = 32.0
+
+[node name="NextLight" type="DirectionalLight3D" parent="Hud/Margins/Rows/Top/Next/Picture/NextView"]
+rotation_degrees = Vector3(-50, 30, 0)
+
+[node name="NextName" type="Label" parent="Hud/Margins/Rows/Top/Next"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 34
+
+[node name="RunButtons" type="VBoxContainer" parent="Hud/Margins/Rows/Top"]
+layout_mode = 2
+size_flags_horizontal = 10
+mouse_filter = 2
+
+[node name="OpenMenu" type="Button" parent="Hud/Margins/Rows/Top/RunButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 110)
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "Menu"
+
+[node name="Space" type="Control" parent="Hud/Margins/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Gauges" type="VBoxContainer" parent="Hud/Margins/Rows/Space"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Warning" type="Label" parent="Hud/Margins/Rows/Space"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+mouse_filter = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 52
+text = "Hold nearly full!"
+
+[node name="Buttons" type="HBoxContainer" parent="Hud/Margins/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="View" type="Button" parent="Hud/Margins/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 44
+text = "Top
+view"
+
+[node name="Spin" type="Button" parent="Hud/Margins/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 50
+text = "Spin"
+
+[node name="Tip" type="Button" parent="Hud/Margins/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 50
+text = "Tip"
+
+[node name="Drop" type="Button" parent="Hud/Margins/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_override_font_sizes/font_size = 60
+text = "DROP"
+
+[node name="ChainMarker" type="Label" parent="Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.42
+anchor_right = 1.0
+anchor_bottom = 0.42
+grow_vertical = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.62, 0.26, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 30
+theme_override_font_sizes/font_size = 260
+
+[node name="Menu" type="ColorRect" parent="Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.04, 0.06, 0.75)
+
+[node name="Centre" type="CenterContainer" parent="Hud/Menu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="Hud/Menu/Centre"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 30
+
+[node name="CloseMenu" type="Button" parent="Hud/Menu/Centre/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 150)
+layout_mode = 2
+theme_override_styles/normal = SubResource("solid")
+theme_override_styles/hover = SubResource("solid")
+theme_override_font_sizes/font_size = 50
+text = "Keep playing"
+
+[node name="Shake" type="Button" parent="Hud/Menu/Centre/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 150)
+layout_mode = 2
+theme_override_styles/normal = SubResource("solid")
+theme_override_styles/hover = SubResource("solid")
+theme_override_font_sizes/font_size = 50
+text = "Shake on"
+
+[node name="Vibration" type="Button" parent="Hud/Menu/Centre/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 150)
+layout_mode = 2
+theme_override_styles/normal = SubResource("solid")
+theme_override_styles/hover = SubResource("solid")
+theme_override_font_sizes/font_size = 50
+text = "Vibration on"
+
+[node name="Crushing" type="Button" parent="Hud/Menu/Centre/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 150)
+layout_mode = 2
+theme_override_styles/normal = SubResource("solid")
+theme_override_styles/hover = SubResource("solid")
+theme_override_font_sizes/font_size = 50
+text = ""
+
+[node name="Restart" type="Button" parent="Hud/Menu/Centre/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 150)
+layout_mode = 2
+theme_override_styles/normal = SubResource("solid")
+theme_override_styles/hover = SubResource("solid")
+theme_override_font_sizes/font_size = 50
+text = "Restart"
+
+[node name="Results" type="ColorRect" parent="Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.04, 0.06, 0.75)
+
+[node name="Centre" type="CenterContainer" parent="Hud/Results"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="Hud/Results/Centre"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 30
+
+[node name="Title" type="Label" parent="Hud/Results/Centre/Rows"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 90
+text = "Hold full!"
+
+[node name="NewBest" type="Label" parent="Hud/Results/Centre/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.62, 0.26, 1)
+theme_override_font_sizes/font_size = 64
+text = "New best!"
+
+[node name="ResultText" type="Label" parent="Hud/Results/Centre/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 60
+text = ""
+
+[node name="PlayAgain" type="Button" parent="Hud/Results/Centre/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 190)
+layout_mode = 2
+theme_override_styles/normal = SubResource("solid")
+theme_override_styles/hover = SubResource("solid")
+theme_override_font_sizes/font_size = 50
+text = "Play again"
+
+[node name="Feedback" type="Node3D" parent="."]
+script = ExtResource("feedback")

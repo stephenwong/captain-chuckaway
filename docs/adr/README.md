@@ -1,12 +1,25 @@
 # Architecture Decision Records (ADRs)
 
-This directory records the significant architectural, technical, and operational decisions for **Orbital Salvage**.
+This directory records the significant architectural, technical, and operational decisions for **Collapse Point**.
 
 ## Index
 
 | ADR | Title | Status | Date |
 | :--- | :--- | :--- | :--- |
 | [001-record-architecture-decisions.md](001-record-architecture-decisions.md) | Record Architecture Decisions | Accepted | 2026-12-24 |
+| [002-godot-4-8-with-the-mobile-renderer.md](002-godot-4-8-with-the-mobile-renderer.md) | Godot 4.8 with the Mobile Renderer | Accepted | 2026-12-24 |
+| [003-built-in-jolt-physics.md](003-built-in-jolt-physics.md) | Built-In Jolt Physics on Godot's Fixed Tick | Accepted | 2026-12-24 |
+| [004-gdscript-only.md](004-gdscript-only.md) | GDScript Only | Accepted | 2026-12-24 |
+| [005-gut-for-automated-game-tests.md](005-gut-for-automated-game-tests.md) | GUT for Automated Game Tests | Accepted | 2026-12-24 |
+| [006-rename-the-game-to-collapse-point.md](006-rename-the-game-to-collapse-point.md) | Rename the Game to Collapse Point | Accepted | 2026-12-24 |
+| [007-android-development-export.md](007-android-development-export.md) | Android Development Export | Accepted | 2026-12-24 |
+| [008-repository-layout-and-rules-split.md](008-repository-layout-and-rules-split.md) | Repository Layout and the Split Between Rules and Physics | Accepted | 2026-12-24 |
+| [009-touch-controls-and-camera.md](009-touch-controls-and-camera.md) | Touch Controls and Camera | Accepted | 2026-12-24 |
+| [010-snap-pieces-to-close-neighbours.md](010-snap-pieces-to-close-neighbours.md) | Snap Pieces to Close Neighbours | Accepted | 2026-12-24 |
+| [011-guided-fall-to-the-landing-outline.md](011-guided-fall-to-the-landing-outline.md) | Guided Fall to the Landing Outline | Accepted | 2026-12-24 |
+| [012-fill-measurement-and-drop-order.md](012-fill-measurement-and-drop-order.md) | Fill Measurement and the Order a Drop Is Resolved | Accepted | 2026-12-24 |
+| [013-lower-crush-point-during-a-chain.md](013-lower-crush-point-during-a-chain.md) | Lower Crush Point During a Chain | Accepted | 2026-12-24 |
+| [014-three-nearly-full-layers-set-themselves-off.md](014-three-nearly-full-layers-set-themselves-off.md) | Three Nearly Full Layers Set Themselves Off | Accepted | 2026-12-24 |
 
 Start new records from [000-template.md](000-template.md).
 
@@ -16,7 +29,7 @@ Create a new ADR (or supersede an existing one) whenever a change:
 
 - Adds, replaces, or removes an engine, language, physics backend, plugin, build step, or external service/SDK.
 - Changes the physics contract (tick rate, substeps, interpolation, collision layers).
-- Changes the input model, camera state machine, or hazard event bus contract.
+- Changes the input model, camera behaviour, or the order in which a drop is resolved (settle, fuse, crush).
 - Changes the persisted shape of save data or player progress.
 - Introduces a major structural reorganisation (scene composition, autoloads, module split, or repository layout convention).
 - Changes Android permissions, signing, secret handling, export or release pipeline, or performance budgets.

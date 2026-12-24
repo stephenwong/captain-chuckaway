@@ -1,0 +1,5 @@
+{
+  "dirs": ["res://tests/game"],
+  "include_subdirs": true,
+  "should_exit": true
+}
