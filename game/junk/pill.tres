@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="JunkType" format=3]
+
+[ext_resource type="Script" path="res://game/junk/junk_part.gd" id="1_v888v"]
+[ext_resource type="Script" path="res://game/junk/junk_type.gd" id="2_1hh4i"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_fngaf"]
+radius = 0.36
+height = 1.2
+radial_segments = 16
+rings = 4
+
+[sub_resource type="Resource" id="Resource_fbr5m"]
+script = ExtResource("1_v888v")
+mesh = SubResource("CapsuleMesh_fngaf")
+
+[resource]
+script = ExtResource("2_1hh4i")
+name = "Pill"
+colour = Color(1, 0.32941177, 0.4392157, 1)
+parts = Array[ExtResource("1_v888v")]([SubResource("Resource_fbr5m")])

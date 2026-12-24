@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-This directory records the significant architectural, technical, and operational decisions for **Collapse Point**.
+This directory records the significant architectural, technical, and operational decisions for **Captain Chuckaway**.
 
 ## Index
 
@@ -11,15 +11,20 @@ This directory records the significant architectural, technical, and operational
 | [003-built-in-jolt-physics.md](003-built-in-jolt-physics.md) | Built-In Jolt Physics on Godot's Fixed Tick | Accepted | 2026-12-24 |
 | [004-gdscript-only.md](004-gdscript-only.md) | GDScript Only | Accepted | 2026-12-24 |
 | [005-gut-for-automated-game-tests.md](005-gut-for-automated-game-tests.md) | GUT for Automated Game Tests | Accepted | 2026-12-24 |
-| [006-rename-the-game-to-collapse-point.md](006-rename-the-game-to-collapse-point.md) | Rename the Game to Collapse Point | Accepted | 2026-12-24 |
+| [006-rename-the-game-to-collapse-point.md](006-rename-the-game-to-collapse-point.md) | Rename the Game to Collapse Point | Superseded by ADR-019 | 2026-12-24 |
 | [007-android-development-export.md](007-android-development-export.md) | Android Development Export | Accepted | 2026-12-24 |
 | [008-repository-layout-and-rules-split.md](008-repository-layout-and-rules-split.md) | Repository Layout and the Split Between Rules and Physics | Accepted | 2026-12-24 |
-| [009-touch-controls-and-camera.md](009-touch-controls-and-camera.md) | Touch Controls and Camera | Accepted | 2026-12-24 |
-| [010-snap-pieces-to-close-neighbours.md](010-snap-pieces-to-close-neighbours.md) | Snap Pieces to Close Neighbours | Accepted | 2026-12-24 |
-| [011-guided-fall-to-the-landing-outline.md](011-guided-fall-to-the-landing-outline.md) | Guided Fall to the Landing Outline | Accepted | 2026-12-24 |
-| [012-fill-measurement-and-drop-order.md](012-fill-measurement-and-drop-order.md) | Fill Measurement and the Order a Drop Is Resolved | Accepted | 2026-12-24 |
-| [013-lower-crush-point-during-a-chain.md](013-lower-crush-point-during-a-chain.md) | Lower Crush Point During a Chain | Accepted | 2026-12-24 |
-| [014-three-nearly-full-layers-set-themselves-off.md](014-three-nearly-full-layers-set-themselves-off.md) | Three Nearly Full Layers Set Themselves Off | Accepted | 2026-12-24 |
+| [009-touch-controls-and-camera.md](009-touch-controls-and-camera.md) | Touch Controls and Camera | Superseded by ADR-016 | 2026-12-24 |
+| [010-snap-pieces-to-close-neighbours.md](010-snap-pieces-to-close-neighbours.md) | Snap Pieces to Close Neighbours | Superseded by ADR-015 | 2026-12-24 |
+| [011-guided-fall-to-the-landing-outline.md](011-guided-fall-to-the-landing-outline.md) | Guided Fall to the Landing Outline | Superseded by ADR-015 | 2026-12-24 |
+| [012-fill-measurement-and-drop-order.md](012-fill-measurement-and-drop-order.md) | Fill Measurement and the Order a Drop Is Resolved | Superseded by ADR-017 | 2026-12-24 |
+| [013-lower-crush-point-during-a-chain.md](013-lower-crush-point-during-a-chain.md) | Lower Crush Point During a Chain | Superseded by ADR-015 | 2026-12-24 |
+| [014-three-nearly-full-layers-set-themselves-off.md](014-three-nearly-full-layers-set-themselves-off.md) | Three Nearly Full Layers Set Themselves Off | Superseded by ADR-015 | 2026-12-24 |
+| [015-switch-to-the-core-game.md](015-switch-to-the-core-game.md) | Switch to the Core Game | Accepted | 2026-12-25 |
+| [016-tap-and-look-around-controls.md](016-tap-and-look-around-controls.md) | Tap and Look-Around Controls | Accepted | 2026-12-25 |
+| [017-how-a-tap-is-resolved.md](017-how-a-tap-is-resolved.md) | How a Tap Is Resolved | Accepted | 2026-12-25 |
+| [018-levels-and-saved-progress.md](018-levels-and-saved-progress.md) | Levels and Saved Progress | Proposed | 2026-12-25 |
+| [019-rename-the-game-to-captain-chuckaway.md](019-rename-the-game-to-captain-chuckaway.md) | Rename the Game to Captain Chuckaway | Accepted | 2026-12-25 |
 
 Start new records from [000-template.md](000-template.md).
 

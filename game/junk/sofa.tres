@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="JunkType" format=3]
+
+[ext_resource type="Script" path="res://game/junk/junk_part.gd" id="1_l6fui"]
+[ext_resource type="Script" path="res://game/junk/junk_type.gd" id="2_xtrxy"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ml6gj"]
+size = Vector3(0.8, 0.36, 0.66)
+
+[sub_resource type="Resource" id="Resource_38ns5"]
+script = ExtResource("1_l6fui")
+mesh = SubResource("BoxMesh_ml6gj")
+offset = Vector3(0, -0.14, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iqotr"]
+size = Vector3(1.14, 0.7, 0.24)
+
+[sub_resource type="Resource" id="Resource_v3174"]
+script = ExtResource("1_l6fui")
+mesh = SubResource("BoxMesh_iqotr")
+offset = Vector3(0, 0.03, -0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dutfu"]
+size = Vector3(0.2, 0.52, 0.52)
+
+[sub_resource type="Resource" id="Resource_23cso"]
+script = ExtResource("1_l6fui")
+mesh = SubResource("BoxMesh_dutfu")
+offset = Vector3(-0.47, -0.06, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8l2p4"]
+size = Vector3(0.2, 0.52, 0.52)
+
+[sub_resource type="Resource" id="Resource_emadu"]
+script = ExtResource("1_l6fui")
+mesh = SubResource("BoxMesh_8l2p4")
+offset = Vector3(0.47, -0.06, 0.08)
+
+[resource]
+script = ExtResource("2_xtrxy")
+name = "Sofa"
+colour = Color(0.07450981, 0.5019608, 0.2901961, 1)
+parts = Array[ExtResource("1_l6fui")]([SubResource("Resource_38ns5"), SubResource("Resource_v3174"), SubResource("Resource_23cso"), SubResource("Resource_emadu")])

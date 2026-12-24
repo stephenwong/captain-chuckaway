@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 
-config/name="Collapse Point"
+config/name="Captain Chuckaway"
 run/main_scene="res://game/game.tscn"
 config/icon="res://game/icon.svg"
 config/quit_on_go_back=false
@@ -34,8 +34,8 @@ pointing/emulate_touch_from_mouse=true
 
 3d_physics/layer_1="hold"
 3d_physics/layer_2="junk"
-3d_physics/layer_3="held"
-3d_physics/layer_4="rim"
+3d_physics/layer_3="grate"
+3d_physics/layer_4="core"
 
 [physics]
 

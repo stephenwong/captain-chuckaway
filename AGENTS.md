@@ -1,6 +1,6 @@
-# Collapse Point
+# Captain Chuckaway
 
-Android 3D physics packing puzzle built with Godot 4.8. The requirements are in `working-docs/collapse-point-product-requirements-document.md`.
+Android 3D physics puzzle built with Godot 4.8: implode matching junk to drop a core through a hatch. The requirements are in `working-docs/captain-chuckaway-product-requirements-document.md`.
 
 ## Run and Test
 
@@ -10,6 +10,8 @@ Needs Godot 4.8 on the PATH as `godot`, and Python 3.
 - **Play it:** `godot --path .` (the mouse acts as a finger)
 - **Game tests:** `godot --headless --path . -s addons/gut/gut_cmdln.gd` runs everything in `tests/game/`.
 - **Document checks:** `python3 -m unittest discover -s tests`
+- **Simulated games:** `tools/simulate.sh` plays 48 practice piles each with a random and an aiming player, to check balance.
+- **Old packing game:** It is kept only on the `archive/packing-game` branch.
 - **Layout:** Game code is in `game/`, plain rules in `game/rules/` and junk data in `game/junk/` (ADR 008, repository layout and rules split).
 - **Third-party code:** Do not edit `addons/gut`.
 

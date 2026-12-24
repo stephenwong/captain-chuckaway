@@ -1,90 +1,108 @@
 class_name ViewCamera
 extends Camera3D
-## Swings between four side views, with a top-down view over any of them.
+## Turns one finger into taps and looking around. Also shakes and zooms for effect.
 
-const SWING_TIME: float = 0.3
+## The junk under a finger that just came down, or null.
+signal touched(piece: JunkBody)
+## The touch became a drag, so it can no longer be a tap.
+signal dragged
+signal tapped(piece: JunkBody)
+
+const _FOV: float = 21.0
 const _DISTANCE: float = 18.0
-const _SIDE_PITCH: float = deg_to_rad(33.0)
-const _TARGET := Vector3(0, 4.0, 0)
+const _FOCUS := Vector3(0, 2.5, 0)
+const _HATCH_FOCUS := Vector3(0, 0.6, 0)
+const _HATCH_ZOOM: float = 0.62
+## A finger that moves this many pixels is looking around, not tapping.
+const _DRAG_LIMIT: float = 30.0
+const _NO_FINGER: int = -1
 
-## Which side the camera is on, 0 to 3.
-var view: int = 0
-var is_top: bool = false
-
-var _yaw: float = 0.0
-var _pitch: float = _SIDE_PITCH
-var _goal_yaw: float = 0.0
-var _swing: Tween
+var _yaw: float = 0.6
+var _pitch: float = 0.45
+## 0 shows the whole hold and 1 is close up on the hatch.
+var _closeness: float = 0.0
 var _shake: float = 0.0
+var _kick: float = 0.0
+var _finger: int = _NO_FINGER
+var _travel: float = 0.0
+var _piece: JunkBody
 
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	# Fixing the width keeps the hold the same size on taller phones.
 	keep_aspect = Camera3D.KEEP_WIDTH
-	fov = 26.0
-	_place(_yaw, _pitch)
+	fov = _FOV
+	_place()
 
 
 func _process(delta: float) -> void:
-	_shake = maxf(_shake - delta * 0.6, 0.0)
+	_shake = maxf(_shake - delta * 0.8, 0.0)
 	h_offset = randf_range(-_shake, _shake)
 	v_offset = randf_range(-_shake, _shake)
+	_kick = lerpf(_kick, 0.0, 1.0 - exp(-9.0 * delta))
+	fov = _FOV - _kick
 
 
-## Shakes by up to this many metres, fading out in about half a second or less.
+## Shakes by up to this many metres, then fades out.
 func shake(amount: float) -> void:
 	_shake = maxf(_shake, amount)
 
 
-func swing(steps: int) -> void:
-	view = posmod(view + steps, 4)
-	_goal_yaw += steps * PI / 2.0
-	_animate()
+## Jumps closer by this many degrees, then eases back.
+func kick(amount: float) -> void:
+	_kick = amount
 
 
-func toggle_top() -> void:
-	is_top = not is_top
-	_animate()
+func move_to_hatch(closeness: float) -> void:
+	_closeness = closeness
+	_place()
 
 
-## True when a touch lands on the hold or the space where the piece is held.
-func is_over_hold(at: Vector2) -> bool:
-	var corners := PackedVector2Array()
-	for x: float in [-Hold.HALF_WIDTH, Hold.HALF_WIDTH]:
-		for z: float in [-Hold.HALF_WIDTH, Hold.HALF_WIDTH]:
-			for y: float in [0.0, Hold.HEIGHT + 2.0]:
-				corners.append(unproject_position(Vector3(x, y, z)))
-	return Geometry2D.is_point_in_polygon(at, Geometry2D.convex_hull(corners))
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		_on_touch(event)
+	elif event is InputEventScreenDrag and event.index == _finger:
+		_on_drag(event)
 
 
-## Turns a finger movement into a level movement that keeps the piece under the finger.
-func drag_to_world(by: Vector2, piece: Vector3) -> Vector2:
-	var plane := Plane(Vector3.UP, piece)
-	var screen: Vector2 = unproject_position(piece) + by
-	var hit: Variant = plane.intersects_ray(
-		project_ray_origin(screen), project_ray_normal(screen)
+func _on_touch(event: InputEventScreenTouch) -> void:
+	if event.pressed and _finger == _NO_FINGER:
+		_finger = event.index
+		_travel = 0.0
+		_piece = _piece_at(event.position)
+		touched.emit(_piece)
+	elif not event.pressed and event.index == _finger:
+		_finger = _NO_FINGER
+		if _travel >= _DRAG_LIMIT:
+			return
+		if event.canceled:
+			dragged.emit()
+		else:
+			tapped.emit(_piece if is_instance_valid(_piece) else null)
+
+
+func _on_drag(event: InputEventScreenDrag) -> void:
+	var was_tap: bool = _travel < _DRAG_LIMIT
+	_travel += event.relative.length()
+	if _travel < _DRAG_LIMIT:
+		return
+	if was_tap:
+		dragged.emit()
+	_yaw -= event.relative.x * 0.006
+	_pitch = clampf(_pitch + event.relative.y * 0.005, 0.05, 1.45)
+	_place()
+
+
+func _piece_at(at: Vector2) -> JunkBody:
+	var from: Vector3 = project_ray_origin(at)
+	var query := PhysicsRayQueryParameters3D.create(
+		from, from + project_ray_normal(at) * 60.0, Layers.JUNK
 	)
-	if hit == null:
-		return Vector2.ZERO
-	var moved: Vector3 = hit - piece
-	return Vector2(moved.x, moved.z)
+	return get_world_3d().direct_space_state.intersect_ray(query).get("collider") as JunkBody
 
 
-func _animate() -> void:
-	if _swing != null:
-		_swing.kill()
-	var goal_pitch: float = PI / 2.0 if is_top else _SIDE_PITCH
-	var from := Vector2(_yaw, _pitch)
-	_swing = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_swing.tween_method(
-		func(at: Vector2) -> void: _place(at.x, at.y),
-		from, Vector2(_goal_yaw, goal_pitch), SWING_TIME
-	)
-
-
-func _place(yaw: float, pitch: float) -> void:
-	_yaw = yaw
-	_pitch = pitch
-	basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, -pitch)
-	position = _TARGET + basis.z * _DISTANCE
+func _place() -> void:
+	var turn := Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, -_pitch)
+	var distance: float = _DISTANCE * lerpf(1.0, _HATCH_ZOOM, _closeness)
+	transform = Transform3D(turn, _FOCUS.lerp(_HATCH_FOCUS, _closeness) + turn.z * distance)

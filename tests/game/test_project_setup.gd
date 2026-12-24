@@ -38,3 +38,9 @@ func _add_box(body: PhysicsBody3D, size: Vector3, at: Vector3) -> void:
 func test_android_back_gesture_does_not_quit() -> void:
 	# View swipes start near the screen edge, where Android's back gesture lives.
 	assert_false(ProjectSettings.get_setting("application/config/quit_on_go_back"))
+
+
+func test_collision_layers_are_named() -> void:
+	var names: Array = range(1, 5).map(func(layer: int) -> String:
+		return ProjectSettings.get_setting("layer_names/3d_physics/layer_%d" % layer))
+	assert_eq(names, ["hold", "junk", "grate", "core"])

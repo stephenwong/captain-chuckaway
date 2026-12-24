@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="JunkType" format=3]
+
+[ext_resource type="Script" path="res://game/junk/junk_part.gd" id="1_f2mwy"]
+[ext_resource type="Script" path="res://game/junk/junk_type.gd" id="2_1oc05"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_iy7vu"]
+top_radius = 0.27
+bottom_radius = 0.27
+height = 0.42
+radial_segments = 20
+
+[sub_resource type="Resource" id="Resource_6y0jr"]
+script = ExtResource("1_f2mwy")
+mesh = SubResource("CylinderMesh_iy7vu")
+offset = Vector3(0, -0.29, 0.08)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_xvowk"]
+top_radius = 0.4
+bottom_radius = 0.4
+height = 0.26
+radial_segments = 20
+
+[sub_resource type="Resource" id="Resource_0jd0a"]
+script = ExtResource("1_f2mwy")
+mesh = SubResource("CylinderMesh_xvowk")
+offset = Vector3(0, 0.05, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dvpqs"]
+size = Vector3(0.7, 0.6, 0.26)
+
+[sub_resource type="Resource" id="Resource_twm3j"]
+script = ExtResource("1_f2mwy")
+mesh = SubResource("BoxMesh_dvpqs")
+offset = Vector3(0, 0.2, -0.36)
+
+[resource]
+script = ExtResource("2_1oc05")
+name = "Toilet"
+colour = Color(0.9372549, 0.8745098, 0.76862746, 1)
+parts = Array[ExtResource("1_f2mwy")]([SubResource("Resource_6y0jr"), SubResource("Resource_0jd0a"), SubResource("Resource_twm3j")])

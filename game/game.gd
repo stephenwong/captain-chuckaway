@@ -1,253 +1,321 @@
 class_name Game
 extends Node3D
-## Runs each turn: place a piece, let the pile settle, crush full layers, check the rim.
+## Practice mode. Runs each turn: tap a group, let the pile settle, set off chains, then
+## check for a win or a loss.
 
-signal landed(type: JunkType, speed: float, at: Vector3)
-signal measured(fills: Array[float])
-signal crush_started(layers: Array[int])
-signal crushed(layers: Array[int], pieces: Array[Dictionary], chain: int)
+enum State { FILLING, READY, IMPLODING, SETTLING, LAST_FALL, OVER }
 
-enum State { PLACING, FALLING, SETTLING, CRUSHING, CHECKING_RIM, GAME_OVER }
+const TAPS: int = 8
+const _FILL_START: float = 1.0
+const _FILL_LIMIT: float = 4.0
 
-## Time for the crusher to slam shut before the junk is removed.
-const CRUSH_PAUSE: float = 0.3
-## Landing gently keeps the piece where the outline showed.
-const _TOUCHDOWN_SPEED: float = 2.0
-const _SWIPE_DISTANCE: float = 80.0
-const _NO_FINGER: int = -1
+## Kept when the scene restarts, so the same pile can be played again. 0 picks a new one.
+static var pile_seed: int = 0
 
-## Debug setting, kept when the scene restarts. The gauges keep working when it is off.
-static var crushing_on: bool = true
-## Best score since the app opened. It is not saved.
-static var best_scrap: int = 0
+var state: State = State.FILLING
+var run := LevelRun.new(TAPS)
+## Groups that can be tapped, as lists of piece IDs.
+var groups: Array[Array] = []
 
-var bag: JunkBag
-var score := RunScore.new()
-var state: State = State.PLACING
-var fills: Array[float] = []
-var fill_ms: float = 0.0
-
-var _finger: int = _NO_FINGER
-var _finger_moves_piece: bool = false
-var _swipe: float = 0.0
+var _clusters: Array[Array] = []
+var _pressed: Array = []
+## Pieces in groups that were there before the last implosion. They do not go off by themselves.
+var _waiting: Array[int] = []
+## Why the latest chain step went off, in plain words.
+var _chain_reason: String = ""
 var _waited: float = 0.0
-var _landed: bool = false
-var _full_layers: Array[int] = []
-var _doomed: Array[JunkBody] = []
+## Turns in a row that began with a low core and no group that could help it.
+var _stuck_turns: int = 0
+## Rescues tried since the last tap.
+var _rescues: int = 0
+## True from a rescue until the player has been shown the match it made.
+var _is_rescuing: bool = false
+var _speed := FrameTimes.new()
 
-@onready var hold: Hold = $Hold
-@onready var pile: Pile = $Pile
-@onready var held: HeldPiece = $Held
-@onready var camera: ViewCamera = $Camera
-@onready var hud: Hud = $Hud
-@onready var feedback: Feedback = $Feedback
+@onready var pile: Pile = %Pile
+@onready var camera: ViewCamera = %Camera
+@onready var effects: Effects = %Effects
+@onready var hud: Hud = %Hud
+@onready var _arrow: PullArrow = %PullArrow
+@onready var _implosion: Implosion = %Implosion
+@onready var _finale: Finale = %Finale
 
 
 func _ready() -> void:
-	bag = JunkBag.new(JunkType.load_all())
-	hud.drop_pressed.connect(_drop)
-	hud.spin_pressed.connect(_spin)
-	hud.tip_pressed.connect(_tip)
-	hud.view_pressed.connect(camera.toggle_top)
-	hud.restart_pressed.connect(func() -> void: get_tree().reload_current_scene())
-	hud.crushing_toggled.connect(_toggle_crushing)
+	if pile_seed == 0:
+		pile_seed = randi_range(1, 999999)
+	camera.touched.connect(_on_touched)
+	camera.dragged.connect(_press.bind([]))
+	camera.tapped.connect(_on_tapped)
+	_implosion.blasted.connect(effects.blast)
+	_implosion.finished.connect(_on_imploded)
+	_finale.finished.connect(_on_finale_finished)
+	hud.same_pressed.connect(_restart.bind(false))
+	hud.new_pressed.connect(_restart.bind(true))
 	hud.shake_toggled.connect(_toggle_shake)
 	hud.vibration_toggled.connect(_toggle_vibration)
-	hud.show_crushing(crushing_on)
-	hud.show_comfort(Feedback.shake_on, Feedback.vibration_on)
-	_measure()
-	_next_piece()
+	hud.show_comfort(Effects.shake_on, Effects.vibration_on)
+	hud.show_taps(run.taps_left)
+	pile.fill(pile_seed)
 
 
-func _process(delta: float) -> void:
-	hold.update_walls(camera.global_position)
-	if state == State.FALLING and held.fall(delta):
-		_touch_down()
+func _process(_delta: float) -> void:
+	_speed.add(Time.get_ticks_usec())
 
 
 func _physics_process(delta: float) -> void:
+	_waited += delta
+	if state != State.OVER and pile.core.is_out():
+		run.core_out()
+		_win()
 	match state:
+		State.FILLING:
+			if (_waited > _FILL_START and pile.is_still()) or _waited > _FILL_LIMIT:
+				_find_groups()
+				_next_turn(0.0)
 		State.SETTLING:
-			_wait_to_settle(delta)
-		State.CRUSHING:
-			_waited += delta
-			if _waited >= CRUSH_PAUSE:
-				_crush()
-		State.CHECKING_RIM:
-			_waited += delta
-			_check_rim()
+			if LevelRun.is_settled(pile.is_still(), _waited):
+				_resolve(0.0)
+		State.LAST_FALL:
+			if pile.core.is_still() or _waited >= LevelRun.LAST_TAP_LIMIT:
+				_resolve(_waited)
 
 
-func start_settling() -> void:
+## Uses a tap to implode a group.
+func tap(group: Array) -> void:
+	if state != State.READY or group not in groups:
+		return
+	_speed = FrameTimes.new()
+	run.tap()
+	_rescues = 0
+	_is_rescuing = false
+	hud.show_taps(run.taps_left)
+	hud.hide_banner()
+	_implode([group])
+
+
+func _implode(chosen: Array[Array]) -> void:
+	state = State.IMPLODING
+	_pressed = []
+	_arrow.hide()
+	_waiting.clear()
+	for group: Array in groups:
+		if group not in chosen:
+			_waiting.append_array(group)
+	for body: JunkBody in pile.pieces():
+		body.show_look(JunkBody.Look.DULL)
+	_implosion.start(chosen)
+	effects.implosion_started(run.chain)
+
+
+func _on_imploded(biggest: int) -> void:
+	effects.implosion_finished(biggest, run.chain)
+	if run.chain > 1:
+		hud.show_chain(run.chain, _chain_reason)
+	_settle()
+
+
+func _settle() -> void:
 	state = State.SETTLING
 	_waited = 0.0
-	_landed = false
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch:
-		_on_touch(event)
-	elif event is InputEventScreenDrag and event.index == _finger:
-		_on_drag(event)
-
-
-func _on_touch(event: InputEventScreenTouch) -> void:
-	if event.pressed and _finger == _NO_FINGER:
-		_finger = event.index
-		_finger_moves_piece = camera.is_over_hold(event.position)
-		_swipe = 0.0
-	elif not event.pressed and event.index == _finger:
-		_finger = _NO_FINGER
-		if _finger_moves_piece and state == State.PLACING:
-			held.snap()
-
-
-func _on_drag(event: InputEventScreenDrag) -> void:
-	if _finger_moves_piece:
-		if state == State.PLACING:
-			held.slide(camera.drag_to_world(event.relative, held.position))
+## Fell for is the time already spent waiting for the core after the last tap.
+func _resolve(fell_for: float) -> void:
+	_find_groups()
+	var fresh: Array[Array] = Groups.chaining(groups, _waiting)
+	if not fresh.is_empty():
+		run.chain_on()
+		_chain_reason = _describe(fresh)
+		_implode(fresh)
 		return
-	var before: float = absf(_swipe)
-	_swipe += event.relative.x
-	if before < _SWIPE_DISTANCE and absf(_swipe) >= _SWIPE_DISTANCE:
-		# The scene turns the way the finger moves, so the camera goes the other way.
-		camera.swing(-int(signf(_swipe)))
-		_swipe = INF
+	_next_turn(fell_for)
 
 
-func _spin() -> void:
-	if state == State.PLACING:
-		held.spin()
+func _next_turn(fell_for: float) -> void:
+	match run.after_settling(not groups.is_empty(), not pile.core.is_still(), fell_for):
+		LevelRun.Next.TAP:
+			if _rescue():
+				return
+			_show_rescue()
+			state = State.READY
+			_log_speed("turn")
+		LevelRun.Next.SHAKE:
+			_shake_pile()
+		LevelRun.Next.MATCH_AND_SHAKE:
+			pile.convert_pieces(Groups.last_resort(pile.kinds(), pile.nearest_to_core()))
+			_shake_pile()
+		LevelRun.Next.WAIT:
+			state = State.LAST_FALL
+			_waited = 0.0
+		LevelRun.Next.LOST:
+			state = State.OVER
+			_log_speed("turn")
+			_show_result()
 
 
-func _tip() -> void:
-	if state == State.PLACING:
-		held.tip(camera.view)
+## Names the biggest of the new groups, such as "4 crates came together!".
+func _describe(fresh: Array[Array]) -> String:
+	var biggest: Array = fresh[0]
+	for group: Array in fresh:
+		if group.size() > biggest.size():
+			biggest = group
+	return "%d %ss came together!" % [biggest.size(), pile.pick(biggest)[0].type.name.to_lower()]
 
 
-func _drop() -> void:
-	if state != State.PLACING:
-		return
-	# Some junk may have crept since the last check, so refresh the gauges first.
-	_measure()
-	state = State.FALLING
-	hud.set_can_drop(false)
-
-
-func _touch_down() -> void:
-	var body: JunkBody = pile.add(held.type, Transform3D(held.turn, held.position))
-	body.linear_velocity = Vector3.DOWN * _TOUCHDOWN_SPEED
-	held.hide()
-	var bottom := Vector3.DOWN * held.type.half_size(held.turn).y
-	landed.emit(held.type, held.fall_speed, held.position + bottom)
-	start_settling()
-
-
-func _wait_to_settle(delta: float) -> void:
-	_waited += delta
-	if not _landed and pile.has_landed():
-		_landed = true
-		_waited = 0.0
-	if TurnRules.is_settled(_landed, pile.is_still(), _waited):
-		_resolve()
-
-
-func _resolve() -> void:
-	_measure()
-	if crushing_on and _start_crush():
-		return
-	score.end_chain()
-	_show_fills()
-	state = State.CHECKING_RIM
-	_waited = 0.0
-	_check_rim()
-
-
-## Returns false when no layer is full, or when a full layer holds no object's centre.
-func _start_crush() -> bool:
-	_full_layers = TurnRules.full_layers(fills, score.chain)
-	var bodies: Array[JunkBody] = pile.bodies()
-	_doomed.clear()
-	for i: int in TurnRules.in_layers(pile.heights(), _full_layers):
-		_doomed.append(bodies[i])
-	if _doomed.is_empty():
+## Gives a free match over the hatch once a low core has been stuck for long enough.
+func _rescue() -> bool:
+	var core: Vector3 = pile.core.position
+	if not Rescue.is_low(core) or groups.any(func(group: Array) -> bool:
+			return Rescue.helps(core, pile.places(group))):
+		_stuck_turns = 0
 		return false
-	state = State.CRUSHING
-	_waited = 0.0
-	crush_started.emit(_full_layers)
+	_stuck_turns += 1
+	if _stuck_turns < Rescue.STUCK_TURNS:
+		return false
+	var changes: Dictionary[int, int] = Rescue.pick(core, pile.all_places(), pile.kinds(), pile.touching())
+	if changes.is_empty():
+		return false
+	_rescues += 1
+	# If this makes no useful match, try again as soon as the pile settles.
+	_stuck_turns = Rescue.STUCK_TURNS - 1 if _rescues < Rescue.MAX_TRIES else 0
+	pile.convert_pieces(changes)
+	_is_rescuing = true
+	# The match is for the player to tap, so nothing goes off by itself.
+	_waiting.assign(pile.kinds().keys())
+	_log("rescue")
+	_settle()
 	return true
 
 
-func _crush() -> void:
-	var values: Array[int] = []
-	var pieces: Array[Dictionary] = []
-	for body: JunkBody in _doomed:
-		values.append(body.type.value)
-		pieces.append({"at": body.centre(), "colour": body.type.colour})
-	pile.crush(_doomed)
-	score.crush(values)
-	hud.show_score(score)
-	crushed.emit(_full_layers, pieces, score.chain)
-	start_settling()
+## Points out the match a rescue made. Says nothing if it did not make one.
+func _show_rescue() -> void:
+	if not _is_rescuing:
+		return
+	_is_rescuing = false
+	for group: Array in groups:
+		if Rescue.helps(pile.core.position, pile.places(group)):
+			var bodies: Array[JunkBody] = pile.pick(group)
+			for body: JunkBody in bodies:
+				body.flash()
+			hud.show_rescue(bodies[0].type.name.to_lower())
+			effects.rescue_made()
+			return
 
 
-func _check_rim() -> void:
-	match TurnRules.check_rim(pile.top(true), pile.top(false), pile.has_escapee(), _waited):
-		TurnRules.Rim.CLEAR:
-			_next_piece()
-		TurnRules.Rim.OVERFLOW:
-			_end_run()
+## Nothing can be tapped, so jolt the pile for free until something can.
+func _shake_pile() -> void:
+	hud.show_message("No groups left. Shaking the pile!")
+	pile.jolt()
+	# Whatever the shake forms is for the player to tap, so none of it goes off by itself.
+	_waiting.assign(pile.kinds().keys())
+	effects.pile_shaken()
+	_settle()
 
 
-func _end_run() -> void:
-	state = State.GAME_OVER
-	var is_new_best: bool = score.scrap > best_scrap
-	best_scrap = maxi(best_scrap, score.scrap)
-	hud.show_results(score, best_scrap, is_new_best)
+func _win() -> void:
+	state = State.OVER
+	_implosion.cancel()
+	_arrow.hide()
+	_log_speed("turn")
+	_speed = FrameTimes.new()
+	hud.hide_play()
+	_finale.play()
 
 
-func _next_piece() -> void:
-	state = State.PLACING
-	held.show_type(bag.draw())
-	hud.show_next(bag.peek())
-	hud.set_can_drop(true)
+func _on_finale_finished() -> void:
+	_log_speed("finale")
+	_show_result()
 
 
-func _measure() -> void:
-	var started: int = Time.get_ticks_usec()
-	fills = Fill.measure(pile.solids())
-	fill_ms = (Time.get_ticks_usec() - started) / 1000.0
-	_show_fills()
-	_show_warning()
-	measured.emit(fills)
-	if OS.is_debug_build() and OS.has_feature("mobile"):
-		# Read over adb for the step 4 phone gate.
-		print("fills=%s pieces=%d still=%s fill_ms=%.1f fps=%d chain=%d scrap=%d crushing=%s" % [
-			fills, pile.bodies().size(), pile.is_still(), fill_ms,
-			Engine.get_frames_per_second(), score.chain, score.scrap, crushing_on
-		])
+func _show_result() -> void:
+	_log("over seed=%d won=%s taps=%d best_chain=%d" % [pile_seed, run.won, run.taps_left, run.best_chain])
+	hud.show_result(run)
 
 
-func _show_fills() -> void:
-	hud.show_fills(fills, TurnRules.crush_point(score.chain))
+func _find_groups() -> void:
+	_clusters = Groups.find(pile.kinds(), pile.touching())
+	groups = Groups.tappable(_clusters)
+	_show_groups()
 
 
-func _show_warning() -> void:
-	var is_high: bool = TurnRules.is_near_rim(maxf(pile.top(true), pile.top(false)))
-	hold.show_warning(is_high)
-	hud.show_warning(is_high)
+func _show_groups() -> void:
+	var ready_ids: Array = []
+	for group: Array in groups:
+		ready_ids.append_array(group)
+	for body: JunkBody in pile.pieces():
+		if body.id in _pressed:
+			body.show_look(JunkBody.Look.CHOSEN)
+		elif body.id in ready_ids:
+			body.show_look(JunkBody.Look.READY)
+		else:
+			body.show_look(JunkBody.Look.DULL)
+
+
+func _on_touched(piece: JunkBody) -> void:
+	_press(_find_cluster(groups, piece))
+
+
+func _on_tapped(piece: JunkBody) -> void:
+	var chosen: Array = _pressed
+	_press([])
+	if state != State.READY:
+		return
+	if not chosen.is_empty():
+		tap(chosen)
+	else:
+		_explain(_find_cluster(_clusters, piece))
+
+
+func _press(group: Array) -> void:
+	if state == State.READY and group != _pressed:
+		_pressed = group
+		_show_groups()
+		_arrow.point(pile.core.position, Pull.on_core(pile.core.position, pile.places(group)) if group else Vector3.ZERO)
+
+
+## Shows why a dull piece cannot go off yet.
+func _explain(cluster: Array) -> void:
+	var more: int = Groups.missing(cluster)
+	if cluster.is_empty() or more == 0:
+		return
+	for body: JunkBody in pile.pick(cluster):
+		body.wobble()
+	hud.show_message("Needs %d more matching piece%s touching" % [more, "" if more == 1 else "s"])
+
+
+func _find_cluster(among: Array[Array], piece: JunkBody) -> Array:
+	if piece != null:
+		for cluster: Array in among:
+			if piece.id in cluster:
+				return cluster
+	return []
+
+
+func _restart(with_new_pile: bool) -> void:
+	if with_new_pile:
+		pile_seed = 0
+	get_tree().reload_current_scene()
 
 
 func _toggle_shake() -> void:
-	Feedback.shake_on = not Feedback.shake_on
-	hud.show_comfort(Feedback.shake_on, Feedback.vibration_on)
+	Effects.shake_on = not Effects.shake_on
+	hud.show_comfort(Effects.shake_on, Effects.vibration_on)
 
 
 func _toggle_vibration() -> void:
-	Feedback.vibration_on = not Feedback.vibration_on
-	hud.show_comfort(Feedback.shake_on, Feedback.vibration_on)
+	Effects.vibration_on = not Effects.vibration_on
+	hud.show_comfort(Effects.shake_on, Effects.vibration_on)
 
 
-func _toggle_crushing() -> void:
-	crushing_on = not crushing_on
-	hud.show_crushing(crushing_on)
+func _log_speed(what: String) -> void:
+	_log("%s fps=%.1f slowest_ms=%.1f chain=%d core=%.1f pieces=%d" % [
+		what, _speed.lowest_average(), _speed.slowest_ms, run.chain,
+		pile.core.position.y, pile.pieces().size()
+	])
+
+
+## Read over adb at the phone gates.
+func _log(text: String) -> void:
+	if OS.is_debug_build() and OS.has_feature("mobile"):
+		print(text)
