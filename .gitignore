@@ -1,0 +1,30 @@
+# Local-only working documents (PRD, backlog, reviews)
+working-docs/
+
+# Godot
+.godot/
+/android/
+
+# Android builds and signing
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+export_credentials.cfg
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python (docs checks)
+__pycache__/
+
+# Tooling, logs and OS files
+.claude/
+graphify-out/
+*.log
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
