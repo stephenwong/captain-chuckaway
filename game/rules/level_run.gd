@@ -16,13 +16,16 @@ var taps_left: int
 var chain: int = 0
 var best_chain: int = 0
 var won: bool = false
+var treasure_saved: bool = false
 
 var _cores_inside: int
-var _lost: bool = false
+var _treasure_inside: bool
+var _ended: bool = false
 var _shakes_in_a_row: int = 0
 
 
-func _init(taps: int, cores: int = 1) -> void:
+func _init(taps: int, cores: int = 1, has_treasure: bool = false) -> void:
+	_treasure_inside = has_treasure
 	taps_left = taps
 	_cores_inside = cores
 
@@ -46,35 +49,46 @@ func chain_on() -> void:
 
 func core_out() -> void:
 	_cores_inside -= 1
-	won = won or (_cores_inside <= 0 and not _lost)
+	won = won or (_cores_inside <= 0 and not _ended)
+
+
+func treasure_out() -> void:
+	treasure_saved = treasure_saved or not _ended
+	_treasure_inside = false
+
+
+## It went down the core's hatch, so it is gone without being saved.
+func treasure_lost() -> void:
+	_treasure_inside = false
+
+
+## The player gives up the treasure. Only possible once the core is safe.
+func leave() -> void:
+	_ended = won
 
 
 func is_over() -> bool:
-	return won or _lost
+	return _ended
 
 
-## Extra is the time spent waiting for a falling core since the pile last settled.
-func after_settling(can_tap: bool, core_falling: bool, extra: float) -> Next:
-	if won:
-		return Next.WON
-	if _lost:
-		return Next.LOST
-	if taps_left <= 0:
-		if core_falling and extra < LAST_TAP_LIMIT:
-			return Next.WAIT
-		return _lose()
+## Falling means a core or treasure is still inside and moving. Extra is the time spent waiting for it since the pile last settled.
+func after_settling(can_tap: bool, falling: bool, extra: float) -> Next:
+	if _ended or (won and not _treasure_inside):
+		return _end()
+	if taps_left <= 0 or (won and not can_tap):
+		return Next.WAIT if falling and extra < LAST_TAP_LIMIT else _end()
 	if can_tap:
 		_shakes_in_a_row = 0
 		return Next.TAP
 	if _shakes_in_a_row >= MAX_SHAKES:
-		return _lose()
+		return _end()
 	_shakes_in_a_row += 1
 	return Next.MATCH_AND_SHAKE if _shakes_in_a_row == MAX_SHAKES else Next.SHAKE
 
 
-## Whether each star was earned: core out, enough taps left, long enough chain.
-func stars(taps_target: int, chain_target: int) -> Array[bool]:
-	return [won, won and taps_left >= taps_target, won and best_chain >= chain_target]
+## Whether each star was earned: core out, enough taps left, treasure saved. A loss earns none.
+func stars(taps_target: int) -> Array[bool]:
+	return [won, won and taps_left >= taps_target, won and treasure_saved]
 
 
 ## Adds newly earned stars to those already saved. A star is never lost.
@@ -85,6 +99,6 @@ static func keep_stars(saved: Array[bool], earned: Array[bool]) -> Array[bool]:
 	return kept
 
 
-func _lose() -> Next:
-	_lost = true
-	return Next.LOST
+func _end() -> Next:
+	_ended = true
+	return Next.WON if won else Next.LOST

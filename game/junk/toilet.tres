@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/junk/junk_part.gd" id="1_f2mwy"]
 [ext_resource type="Script" path="res://game/junk/junk_type.gd" id="2_1oc05"]
+[ext_resource type="Mesh" path="res://game/junk/models/toilet.res" id="3_model"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_iy7vu"]
 top_radius = 0.27
@@ -36,5 +37,6 @@ offset = Vector3(0, 0.2, -0.36)
 [resource]
 script = ExtResource("2_1oc05")
 name = "Toilet"
-colour = Color(0.9372549, 0.8745098, 0.76862746, 1)
+colour = Color(0.9373, 0.8745, 0.7686, 1)
 parts = Array[ExtResource("1_f2mwy")]([SubResource("Resource_6y0jr"), SubResource("Resource_0jd0a"), SubResource("Resource_twm3j")])
+model = ExtResource("3_model")

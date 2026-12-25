@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/junk/junk_part.gd" id="1_l6fui"]
 [ext_resource type="Script" path="res://game/junk/junk_type.gd" id="2_xtrxy"]
+[ext_resource type="Mesh" path="res://game/junk/models/sofa.res" id="3_model"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_ml6gj"]
 size = Vector3(0.8, 0.36, 0.66)
@@ -38,5 +39,6 @@ offset = Vector3(0.47, -0.06, 0.08)
 [resource]
 script = ExtResource("2_xtrxy")
 name = "Sofa"
-colour = Color(0.07450981, 0.5019608, 0.2901961, 1)
+colour = Color(0.1000, 0.5800, 0.2700, 1)
 parts = Array[ExtResource("1_l6fui")]([SubResource("Resource_38ns5"), SubResource("Resource_v3174"), SubResource("Resource_23cso"), SubResource("Resource_emadu")])
+model = ExtResource("3_model")

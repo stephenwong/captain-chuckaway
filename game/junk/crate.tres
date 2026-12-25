@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/junk/junk_part.gd" id="1_nwkpg"]
 [ext_resource type="Script" path="res://game/junk/junk_type.gd" id="2_iqi16"]
+[ext_resource type="Mesh" path="res://game/junk/models/crate.res" id="3_model"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_kfchn"]
 size = Vector3(0.8, 0.8, 0.8)
@@ -13,5 +14,6 @@ mesh = SubResource("BoxMesh_kfchn")
 [resource]
 script = ExtResource("2_iqi16")
 name = "Crate"
-colour = Color(1, 0.70980394, 0.18039216, 1)
+colour = Color(1.0000, 0.6039, 0.1216, 1)
 parts = Array[ExtResource("1_nwkpg")]([SubResource("Resource_ubhbu")])
+model = ExtResource("3_model")

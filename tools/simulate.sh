@@ -1,16 +1,16 @@
 #!/bin/bash
-# Plays 48 practice piles with a random player and an aiming player, then sums them up.
+# Plays 160 practice piles with each player, then sums them up. TAPS, LAYERS and BEAM are passed on.
 cd "$(dirname "$0")/.." || exit 1
 out=$(mktemp -d)
-for smart in 0 1; do for seed in 11 12 13 14 15 16 17 18; do
-  SMART=$smart SEED=$seed RUNS=6 timeout 500 godot --headless --fixed-fps 60 --path . \
-    -s tools/simulate.gd > "$out/$smart.$seed" 2>&1 &
-done; done; wait
-for smart in 0 1; do
-  cat "$out/$smart."* | awk -F'|' -v smart=$smart '
+for setup in ${SETUPS:-core:0 core:1 lowest:1 treasure:1 random:1}; do
+  for seed in 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26; do
+    PLAYER=${setup%:*} TREASURE=${setup#*:} SEED=$seed RUNS=10 timeout 500 godot --headless --fixed-fps 60 \
+      --path . -s tools/simulate.gd > "$out/$setup.$seed" 2>&1 &
+  done 2>/dev/null; wait
+  cat "$out/$setup."* | awk -F'|' -v name="$setup" '
     /SCRIPT ERROR/ { errors++ }
-    /^R/ { games++; won += $2; if ($4 >= 3) chains++; if ($4 > best) best = $4 }
-    END { printf "%s player: %d games, %d%% won, %d with a chain of 3 or more, best chain x%d, %d errors\n",
-      smart ? "Aiming" : "Random", games, 100 * won / (games ? games : 1), chains, best, errors }'
+    /^R/ { n++; won += $2; saved += $3; both += $2 && $3; cores += $4 == "core"; golds += $4 == "treasure"; taps += $5; low += $6; hung += $7; flushed += $8 }
+    END { d = n ? n : 1; printf "%-11s %d games: core out %d%%, treasure %d%%, both %d%%, flushed %d%%, first out core %d%% treasure %d%%, taps %.1f, both stuck at hatch %.1f%%, unfinished %d, errors %d\n",
+      name, n, 100*won/d, 100*saved/d, 100*both/d, 100*flushed/d, 100*cores/d, 100*golds/d, taps/d, 100*low/d, hung, errors }'
 done
 rm -r "$out"

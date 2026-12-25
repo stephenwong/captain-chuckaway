@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/junk/junk_part.gd" id="1_v888v"]
 [ext_resource type="Script" path="res://game/junk/junk_type.gd" id="2_1hh4i"]
+[ext_resource type="Mesh" path="res://game/junk/models/rocket.res" id="3_model"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_fngaf"]
 radius = 0.36
@@ -15,6 +16,7 @@ mesh = SubResource("CapsuleMesh_fngaf")
 
 [resource]
 script = ExtResource("2_1hh4i")
-name = "Pill"
-colour = Color(1, 0.32941177, 0.4392157, 1)
+name = "Rocket"
+colour = Color(1.0000, 0.4196, 0.5059, 1)
 parts = Array[ExtResource("1_v888v")]([SubResource("Resource_fbr5m")])
+model = ExtResource("3_model")

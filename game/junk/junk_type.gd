@@ -7,7 +7,10 @@ const FOLDER: String = "res://game/junk/"
 @export var name: String
 @export var mass: float = 1.0
 @export var colour: Color
+## What it bumps with.
 @export var parts: Array[JunkPart]
+## What it looks like. Made by tools/make_junk.py to fit the parts closely.
+@export var model: Mesh
 
 
 ## Every kind, always in the same order.

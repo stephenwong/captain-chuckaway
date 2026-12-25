@@ -1,0 +1,72 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/junk/look/outline.gdshader" id="1"]
+[ext_resource type="Shader" path="res://game/junk/look/glow_ring.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="ring8"]
+render_priority = -1
+shader = ExtResource("2")
+shader_parameter/thickness = 0.3600
+shader_parameter/inner = 0.0254
+shader_parameter/outer = 0.0
+
+[sub_resource type="ShaderMaterial" id="ring7"]
+render_priority = -2
+shader = ExtResource("2")
+shader_parameter/thickness = 0.3159
+shader_parameter/inner = 0.0869
+shader_parameter/outer = 0.0254
+next_pass = SubResource("ring8")
+
+[sub_resource type="ShaderMaterial" id="ring6"]
+render_priority = -3
+shader = ExtResource("2")
+shader_parameter/thickness = 0.2727
+shader_parameter/inner = 0.1765
+shader_parameter/outer = 0.0869
+next_pass = SubResource("ring7")
+
+[sub_resource type="ShaderMaterial" id="ring5"]
+render_priority = -4
+shader = ExtResource("2")
+shader_parameter/thickness = 0.2306
+shader_parameter/inner = 0.2892
+shader_parameter/outer = 0.1765
+next_pass = SubResource("ring6")
+
+[sub_resource type="ShaderMaterial" id="ring4"]
+render_priority = -5
+shader = ExtResource("2")
+shader_parameter/thickness = 0.1897
+shader_parameter/inner = 0.4204
+shader_parameter/outer = 0.2892
+next_pass = SubResource("ring5")
+
+[sub_resource type="ShaderMaterial" id="ring3"]
+render_priority = -6
+shader = ExtResource("2")
+shader_parameter/thickness = 0.1503
+shader_parameter/inner = 0.5649
+shader_parameter/outer = 0.4204
+next_pass = SubResource("ring4")
+
+[sub_resource type="ShaderMaterial" id="ring2"]
+render_priority = -7
+shader = ExtResource("2")
+shader_parameter/thickness = 0.1129
+shader_parameter/inner = 0.7152
+shader_parameter/outer = 0.5649
+next_pass = SubResource("ring3")
+
+[sub_resource type="ShaderMaterial" id="ring1"]
+render_priority = -8
+shader = ExtResource("2")
+shader_parameter/thickness = 0.0784
+shader_parameter/inner = 0.85
+shader_parameter/outer = 0.7152
+next_pass = SubResource("ring2")
+
+[resource]
+render_priority = -9
+shader = ExtResource("1")
+next_pass = SubResource("ring1")

@@ -2,25 +2,62 @@ class_name Pile
 extends Node3D
 ## All the junk and the core. Turns physics bodies into the plain data the rules need.
 
+## A piece hit something. Speed is how much it lost, in metres per second.
+signal junk_landed(kind: String, speed: float, at: Vector3)
+
 const _LAYERS: int = 6
 const _CORE_LAYER: int = 4
 const _ROW: int = 4
 const _LAYER_GAP: float = 1.25
 ## Pieces this much larger than life count as touching when they overlap.
 const _TOUCH_SCALE: float = 1.08
+## The pile steps back quickly under the finger, and comes back a little more gently.
+const _DIM_TIME: float = 0.12
+const _BRIGHTEN_TIME: float = 0.2
+
+## Layers the treasure can start in, counting from the floor.
+static var treasure_layers: Array[int] = [5]
+## True to start it in the middle, false to start it against the far wall.
+static var treasure_in_middle: bool = true
 
 var core := Core.new()
+## Null in a pile without one.
+var treasure: Treasure
+var beam: RescueBeam
 
 var _types: Array[JunkType] = JunkType.load_all()
 var _next_id: int = 0
+## How far the junk has stepped back, from 0 to 1.
+var _dim: float = 0.0
+var _dimming: Tween
 
 
 func _ready() -> void:
 	add_child(core)
+	# The paints outlive the scene, so a pile that was left while dim must not dim this one.
+	JunkBody.hush(0.0)
+
+
+func _exit_tree() -> void:
+	JunkBody.hush(0.0)
+
+
+## Dims all the junk except the chosen group, as if a spotlight hit that group.
+func dim(is_dim: bool) -> void:
+	if _dimming != null:
+		_dimming.kill()
+	_dimming = create_tween()
+	_dimming.tween_method(_set_dim, _dim, float(is_dim), _DIM_TIME if is_dim else _BRIGHTEN_TIME) \
+		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+
+
+func _set_dim(amount: float) -> void:
+	_dim = amount
+	JunkBody.hush(amount)
 
 
 ## Drops in a random pile with the core buried in it. The same seed gives the same start.
-func fill(pile_seed: int) -> void:
+func fill(pile_seed: int, with_treasure: bool = false) -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = pile_seed
 	var bag: Array[JunkType] = []
@@ -37,6 +74,40 @@ func fill(pile_seed: int) -> void:
 				var turn := Basis.from_euler(Vector3(dice.randf() * TAU, dice.randf() * TAU, 0))
 				add(type, Transform3D(turn, Vector3(x - 1.5, 0.7 + layer * _LAYER_GAP, z - 1.5)))
 	core.position = Vector3(0, 0.7 + _CORE_LAYER * _LAYER_GAP, 0)
+	if with_treasure:
+		_swap_in_treasure(pile_seed)
+
+
+## Swaps one piece for the treasure, on the side away from its beam. It has its own dice,
+## so the rest of the pile is unchanged. It is nudged inwards, being a little too wide to fit.
+func _swap_in_treasure(pile_seed: int) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([pile_seed, "treasure"])
+	var side: int = dice.randi_range(0, 1) * 2 - 1
+	beam = RescueBeam.create(side)
+	add_child(beam)
+	var spots: Array[JunkBody] = pieces().filter(func(body: JunkBody) -> bool:
+		var layer: int = roundi((body.position.y - 0.7) / _LAYER_GAP)
+		return layer in treasure_layers and (-1.0 < body.position.x * side and body.position.x * side < 0.0 if treasure_in_middle else body.position.x * side < -1.0) and absf(body.position.z) < 1.0)
+	var old: JunkBody = spots[dice.randi_range(0, spots.size() - 1)]
+	var reach: float = Hold.HALF_WIDTH - Core.RADIUS - 0.05
+	treasure = Treasure.new()
+	treasure.position = old.position.clamp(Vector3(-reach, 0, -reach), Vector3(reach, INF, reach))
+	old.free()
+	add_child(treasure)
+
+
+## The core and the treasure, if they are still inside.
+func balls() -> Array[Core]:
+	var found: Array[Core] = []
+	for ball: Core in [core, treasure]:
+		if ball != null and not ball.has_left:
+			found.append(ball)
+	return found
+
+
+func balls_are_still() -> bool:
+	return balls().all(func(ball: Core) -> bool: return ball.is_still())
 
 
 func add(type: JunkType, at: Transform3D) -> JunkBody:
@@ -44,6 +115,8 @@ func add(type: JunkType, at: Transform3D) -> JunkBody:
 	body.id = _next_id
 	_next_id += 1
 	body.transform = at
+	body.landed.connect(func(speed: float) -> void:
+		junk_landed.emit(body.type.name.to_lower(), speed, body.global_position))
 	add_child(body)
 	body.reset_physics_interpolation()
 	return body
@@ -63,7 +136,7 @@ func pick(ids: Array) -> Array[JunkBody]:
 
 
 func is_still() -> bool:
-	return core.is_still() and pieces().all(func(body: JunkBody) -> bool: return body.is_still())
+	return balls_are_still() and pieces().all(func(body: JunkBody) -> bool: return body.is_still())
 
 
 ## The kind of every piece by its ID, for the rules.
@@ -95,9 +168,13 @@ func touching() -> Array[Vector2i]:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.collision_mask = Layers.JUNK
+	# Pieces of one kind are the same shape, so each shape is only made once.
+	var shapes: Dictionary[JunkPart, Shape3D] = {}
 	for body: JunkBody in pieces():
 		for part: JunkPart in body.type.parts:
-			query.shape = part.shape(_TOUCH_SCALE)
+			if not shapes.has(part):
+				shapes[part] = part.shape(_TOUCH_SCALE)
+			query.shape = shapes[part]
 			query.transform = body.global_transform.translated_local(part.offset * _TOUCH_SCALE)
 			for hit: Dictionary in space.intersect_shape(query, 24):
 				var other := hit.collider as JunkBody

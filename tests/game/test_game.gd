@@ -7,10 +7,15 @@ var game: Game
 var buzzes: Array[int]
 
 
+func before_all() -> void:
+	Settings.path = "user://test-settings.cfg"
+
+
 func before_each() -> void:
 	Game.pile_seed = SEED
-	Effects.shake_on = true
-	Effects.vibration_on = true
+	Game.with_treasure = false
+	Settings.shake_on = true
+	Settings.vibration_on = true
 	buzzes = []
 	_start_game()
 
@@ -21,8 +26,9 @@ func after_each() -> void:
 
 func after_all() -> void:
 	Game.pile_seed = 0
-	Effects.shake_on = true
-	Effects.vibration_on = true
+	Game.with_treasure = true
+	Settings.shake_on = true
+	Settings.vibration_on = true
 
 
 func test_a_tap_uses_exactly_one_tap_even_when_repeated() -> void:
@@ -87,7 +93,7 @@ func test_a_core_stuck_for_two_turns_gets_a_free_rescue() -> void:
 	assert_eq(game.groups.size(), 2)
 	assert_eq(game.state, Game.State.READY)
 	assert_eq(game.run.taps_left, Game.TAPS, "a rescue is free")
-	assert_eq((game.get_node("%BannerTitle") as Label).text, "Core stuck!")
+	assert_eq((game.get_node("%BannerTitle") as Label).text, "Need a hand?")
 	assert_string_contains((game.get_node("%BannerReason") as Label).text, "Tap the flashing")
 	assert_true(game.groups.any(func(group: Array) -> bool:
 		return Rescue.helps(game.pile.core.position, game.pile.places(group))))
@@ -108,7 +114,7 @@ func test_a_chain_says_what_came_together() -> void:
 	assert_eq(game.run.chain, 2, "new matches must go off by themselves")
 	await wait_physics_frames(15)
 	assert_eq((game.get_node("%BannerTitle") as Label).text, "x2")
-	assert_eq((game.get_node("%BannerReason") as Label).text, "5 balls came together!")
+	assert_eq((game.get_node("%BannerReason") as Label).text, "5 helmets came together!")
 	assert_almost_eq((game.get_node("%Banner") as Control).modulate.a, 1.0, 0.01)
 
 
@@ -240,7 +246,7 @@ func test_tapping_dull_junk_explains_and_costs_nothing() -> void:
 	_touch(at, true)
 	_touch(at, false)
 	assert_eq(game.run.taps_left, Game.TAPS)
-	assert_string_contains((game.get_node("%Message") as Label).text, "matching piece")
+	assert_string_contains((game.get_node("%Message") as Label).text, "You need 3 touching!")
 
 
 func test_the_open_menu_blocks_taps() -> void:
@@ -255,6 +261,57 @@ func test_the_open_menu_blocks_taps() -> void:
 		event.pressed = is_down
 		get_viewport().push_input(event)
 	assert_eq(game.run.taps_left, Game.TAPS)
+
+
+func test_the_open_menu_stops_the_game_until_it_closes() -> void:
+	await _wait_for_turn()
+	(game.get_node("%OpenMenu") as Button).pressed.emit()
+	assert_true(get_tree().paused)
+	(game.get_node("%CloseMenu") as Button).pressed.emit()
+	assert_false(get_tree().paused)
+	(game.get_node("%OpenMenu") as Button).pressed.emit()
+	game.free()
+	assert_false(get_tree().paused, "leaving must not freeze the next screen")
+
+
+func test_a_finger_already_down_when_the_pile_settles_still_counts() -> void:
+	await _wait_for_turn()
+	var at: Vector2 = _find_on_screen(true)
+	game.state = Game.State.SETTLING
+	_touch(at, true)
+	assert_eq(_count(JunkBody.Look.CHOSEN), 0)
+	game._next_turn(0.0)
+	assert_gt(_count(JunkBody.Look.CHOSEN), 2)
+	_touch(at, false)
+	assert_eq(game.state, Game.State.IMPLODING)
+
+
+func test_a_trembling_finger_does_not_cancel_a_tap() -> void:
+	await _wait_for_turn()
+	var at: Vector2 = _find_on_screen(true)
+	_touch(at, true)
+	for tremor: int in 30:
+		_drag(at, Vector2(2.0 if tremor % 2 == 0 else -2.0, 0))
+	_touch(at, false)
+	assert_eq(game.state, Game.State.IMPLODING)
+
+
+func test_going_home_keeps_the_stars_won_so_far() -> void:
+	Settings.stars.clear()
+	Settings.dump = 0
+	game.free()
+	Game.choose(0)
+	_start_game()
+	await _wait_for_turn()
+	_drop_core()
+	await wait_physics_frames(3)
+	await _wait_for_turn()
+	game._keep_stars()
+	assert_eq(Settings.stars_for(0), [true, true, false])
+	assert_eq(Settings.dump, 1, "Play goes on to the next dump")
+	Game.dump = Dumps.SURPRISE
+	Settings.stars.clear()
+	Settings.dump = 0
 
 
 func test_random_play_always_finishes() -> void:
@@ -329,42 +386,163 @@ func test_a_core_that_never_lands_loses_after_the_last_tap() -> void:
 	assert_false(game.run.won)
 
 
-func test_winning_ends_slow_motion_and_shows_the_result() -> void:
+func test_the_core_leaving_lets_the_turn_finish_then_wins() -> void:
 	await _wait_for_turn()
+	var before: int = game.pile.pieces().size()
+	game.tap(game.groups[0])
 	_drop_core()
 	await wait_physics_frames(3)
 	assert_true(game.run.won)
-	assert_lt(Engine.time_scale, 1.0)
+	assert_eq(game.state, Game.State.IMPLODING)
+	await _wait_for_turn()
+	assert_eq(game.state, Game.State.OVER)
+	assert_lt(game.pile.pieces().size(), before)
 	await wait_for_signal(game.get_node("%Finale").finished, 5.0)
-	assert_eq(Engine.time_scale, 1.0)
 	assert_true((game.get_node("%Result") as Control).visible)
 	assert_eq((game.get_node("%ResultTitle") as Label).text, "Core out!")
 
 
-func test_a_win_hides_the_arrow_even_with_a_finger_down() -> void:
-	await _wait_for_turn()
-	var arrow: PullArrow = game.get_node("%PullArrow")
+func test_a_core_rolling_out_between_taps_hides_the_arrow_and_offers_to_stay() -> void:
+	await _start_with_treasure()
 	for group: Array in game.groups:
 		game._press(group)
-		if arrow.visible:
+		if game._arrow.visible:
 			break
-	assert_true(arrow.visible)
+	assert_true(game._arrow.visible)
 	_drop_core()
 	await wait_physics_frames(3)
-	assert_true(game.run.won)
-	assert_false(arrow.visible)
-
-
-func test_a_win_during_the_swell_stops_the_implosion() -> void:
+	assert_eq(game.state, Game.State.SETTLING)
+	assert_false(game._arrow.visible)
+	assert_false(game._treasure_arrow.visible)
+	assert_false(_is_shown("%Leave"), "only once the pile has settled")
 	await _wait_for_turn()
-	var before: int = game.pile.pieces().size()
-	game.tap(game.groups[0])
-	assert_eq(game.state, Game.State.IMPLODING)
+	assert_eq(game.state, Game.State.READY)
+	assert_true(_is_shown("%Leave"))
+	assert_eq((game.get_node("%BannerReason") as Label).text, "Keep tapping, or leave now")
+
+
+func test_leaving_wins_at_the_hatch_without_the_treasure() -> void:
+	await _start_with_treasure()
 	_drop_core()
-	await wait_physics_frames(15)
-	assert_true(game.run.won)
+	await wait_physics_frames(3)
+	await _wait_for_turn()
+	(game.get_node("%Leave") as Button).pressed.emit()
 	assert_eq(game.state, Game.State.OVER)
-	assert_eq(game.pile.pieces().size(), before, "the group must not go off after the win")
+	await wait_seconds(0.6)
+	var blast: Node3D = game.effects.get_child(-1)
+	assert_almost_eq(blast.global_position, Finale._HATCH, Vector3.ONE * 0.01)
+	await wait_for_signal(game.get_node("%Finale").finished, 5.0)
+	assert_almost_eq(game.pile.treasure.position.y, Finale._LEFT_BEHIND.y, 0.05, "it drops to the floor")
+	assert_true(game.run.won)
+	assert_false(game.run.treasure_saved)
+
+
+func test_turns_still_settle_early_after_the_core_has_left() -> void:
+	await _start_with_treasure()
+	_drop_core()
+	await wait_physics_frames(3)
+	await _wait_for_turn()
+	# A quick turn can be ready just before the core has dropped clear of the floor.
+	await wait_physics_frames(30)
+	assert_true(game.pile.core.freeze, "parked below the floor")
+	assert_false(game.pile.core.visible)
+	assert_gt(game.pile.core.position.y, -3.0, "it must not fall for ever")
+	assert_true(game.pile.core.is_still(), "it no longer holds up a turn")
+	assert_does_not_have(game.pile.balls(), game.pile.core)
+	assert_eq(game.left, ["core"] as Array[String], "counted once")
+
+
+func test_the_beam_saves_the_toilet_and_play_goes_on_for_the_core() -> void:
+	await _start_with_treasure()
+	game.pile.treasure.position = game.pile.beam.position * Vector3(0.7, 1, 1)
+	await wait_physics_frames(3)
+	assert_true(game.run.treasure_saved)
+	assert_false(game.run.won)
+	await _wait_for_turn()
+	assert_eq(game.state, Game.State.READY)
+	assert_false(_is_shown("%Leave"), "the core is still inside")
+	await wait_seconds(0.8)
+	assert_false(game.pile.treasure.visible)
+	assert_eq(game.left, ["treasure"] as Array[String])
+
+
+func test_the_core_hatch_flushes_the_toilet_and_the_core_can_still_win() -> void:
+	await _start_with_treasure()
+	for body: JunkBody in game.pile.pieces().slice(12):
+		body.free()
+	game.pile.treasure.position = Vector3(0, -0.2, 0)
+	await wait_physics_frames(3)
+	assert_false(game.run.treasure_saved)
+	assert_eq((game.get_node("%BannerTitle") as Label).text, "Toilet flushed!")
+	_drop_core()
+	await _wait_for_turn()
+	assert_eq(game.left, ["flushed", "core"] as Array[String])
+	assert_true(game.run.won)
+	assert_eq(game.state, Game.State.OVER, "there is nothing to stay for")
+	assert_false(game.run.treasure_saved)
+
+
+func test_the_toilet_is_pulled_sideways_twice_as_hard_and_its_arrow_agrees() -> void:
+	await _start_with_treasure()
+	var toilet: Treasure = game.pile.treasure
+	var shown: int = 0
+	for group: Array in game.groups:
+		var places: Array[Vector3] = game.pile.places(group)
+		var usual: Vector3 = Pull.on_core(toilet.position, places)
+		var pull: Vector3 = toilet.pull_from(places)
+		assert_almost_eq(pull, usual * Vector3(2, 1, 2), Vector3.ONE * 0.001)
+		game._press(group)
+		if game._treasure_arrow.visible:
+			shown += 1
+			assert_almost_eq(game._treasure_arrow.basis.y.normalized(), pull.normalized(), Vector3.ONE * 0.01)
+	assert_gt(shown, 0)
+
+
+func test_the_pod_starts_in_view_and_in_front_on_either_side() -> void:
+	var sides: Array[float] = []
+	for number: int in 8:
+		game.free()
+		Game.pile_seed = SEED + number
+		Game.with_treasure = true
+		_start_game()
+		var pod: Vector3 = game.pile.beam.pod_place()
+		sides.append(signf(pod.x))
+		var at: Vector2 = game.camera.unproject_position(pod)
+		assert_between(at.x, 0.0, get_viewport().get_visible_rect().size.x)
+		assert_lt(pod.distance_to(game.camera.position), Vector3(0, pod.y, 0).distance_to(game.camera.position))
+	assert_has(sides, -1.0)
+	assert_has(sides, 1.0)
+
+
+func test_the_pod_leaves_once_the_toilet_is_gone() -> void:
+	await _start_with_treasure()
+	var beam: RescueBeam = game.pile.beam
+	assert_true(beam.visible)
+	game.pile.treasure.position = Vector3(0, -0.2, 0)
+	await wait_physics_frames(3)
+	# The light goes out with the next drawn frame, which can lag behind on a busy PC.
+	await wait_process_frames(3)
+	assert_false(beam._light.visible, "a flushed toilet cannot be beamed up")
+	await wait_seconds(1.2)
+	assert_false(beam.visible)
+
+
+func test_the_core_cannot_use_the_beam() -> void:
+	await _start_with_treasure()
+	game.pile.core.position = game.pile.beam.position * Vector3(0.7, 1, 1)
+	await wait_physics_frames(3)
+	assert_eq(game.left, [] as Array[String])
+
+
+func test_random_play_with_a_treasure_always_finishes() -> void:
+	for number: int in 4:
+		game.free()
+		Game.pile_seed = SEED + number
+		Game.with_treasure = true
+		_start_game()
+		seed(number)
+		await _play_until_over()
+		assert_eq(game.state, Game.State.OVER)
 
 
 func test_a_quick_second_chain_marker_stays_bright() -> void:
@@ -378,26 +556,16 @@ func test_a_quick_second_chain_marker_stays_bright() -> void:
 	assert_almost_eq(marker.modulate.a, 0.0, 0.01)
 
 
-func test_leaving_during_the_finale_ends_slow_motion() -> void:
-	await _wait_for_turn()
-	_drop_core()
-	await wait_physics_frames(3)
-	assert_lt(Engine.time_scale, 1.0)
-	game.free()
-	assert_eq(Engine.time_scale, 1.0)
-	_start_game()
-
-
 func test_switches_stop_shake_and_vibration() -> void:
-	game.hud.shake_toggled.emit()
-	game.hud.vibration_toggled.emit()
+	Settings.shake_on = false
+	Settings.vibration_on = false
 	game.effects.implosion_finished(5, 3)
 	game.effects.pile_shaken()
 	await wait_process_frames(2)
 	assert_eq(Vector2(game.camera.h_offset, game.camera.v_offset), Vector2.ZERO)
 	assert_eq(buzzes, [] as Array[int])
-	game.hud.shake_toggled.emit()
-	game.hud.vibration_toggled.emit()
+	Settings.shake_on = true
+	Settings.vibration_on = true
 	game.effects.implosion_finished(5, 3)
 	await wait_process_frames(2)
 	assert_ne(Vector2(game.camera.h_offset, game.camera.v_offset), Vector2.ZERO)
@@ -412,10 +580,34 @@ func test_effects_clean_up_after_themselves() -> void:
 	assert_eq(game.effects.get_child_count(), before)
 
 
+func test_the_rest_of_the_pile_steps_back_while_a_group_is_held() -> void:
+	await _start_game()
+	await _wait_for_turn()
+	var paint: ShaderMaterial = load("res://game/junk/look/toy.tres")
+	assert_eq(float(paint.get_shader_parameter(&"hush")), 0.0)
+	game._press(game.groups[0])
+	await wait_seconds(0.3)
+	assert_almost_eq(float(paint.get_shader_parameter(&"hush")), 1.0, 0.001)
+	game._press([])
+	await wait_seconds(0.4)
+	assert_almost_eq(float(paint.get_shader_parameter(&"hush")), 0.0, 0.001)
+
+
 func _start_game() -> void:
 	game = (load("res://game/game.tscn") as PackedScene).instantiate()
 	add_child_autofree(game)
 	game.effects.vibrate = func(milliseconds: int) -> void: buzzes.append(milliseconds)
+
+
+func _start_with_treasure() -> void:
+	game.free()
+	Game.with_treasure = true
+	_start_game()
+	await _wait_for_turn()
+
+
+func _is_shown(path: String) -> bool:
+	return (game.get_node(path) as Control).visible
 
 
 func _wait_for_turn() -> void:
@@ -459,7 +651,7 @@ func _drop_core() -> void:
 func _find_on_screen(tappable: bool) -> Vector2:
 	for body: JunkBody in game.pile.pieces():
 		var at: Vector2 = game.camera.unproject_position(body.global_position)
-		var front: JunkBody = game.camera._piece_at(at)
+		var front: JunkBody = game.camera.piece_at(at)
 		if front != null and (front.look == JunkBody.Look.READY) == tappable:
 			return at
 	fail_test("no such piece in view")

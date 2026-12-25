@@ -25,6 +25,9 @@ This directory records the significant architectural, technical, and operational
 | [017-how-a-tap-is-resolved.md](017-how-a-tap-is-resolved.md) | How a Tap Is Resolved | Accepted | 2026-12-25 |
 | [018-levels-and-saved-progress.md](018-levels-and-saved-progress.md) | Levels and Saved Progress | Proposed | 2026-12-25 |
 | [019-rename-the-game-to-captain-chuckaway.md](019-rename-the-game-to-captain-chuckaway.md) | Rename the Game to Captain Chuckaway | Accepted | 2026-12-25 |
+| [020-treasure-dumps-and-saved-stars.md](020-treasure-dumps-and-saved-stars.md) | Treasure, Numbered Dumps and Saved Stars | Proposed | 2026-12-25 |
+| [021-made-by-script-models-sounds-and-music.md](021-made-by-script-models-sounds-and-music.md) | Models, Sounds and Music Made by Scripts | Proposed | 2026-12-25 |
+| [022-a-livelier-camera.md](022-a-livelier-camera.md) | A Livelier Camera and a Moment of Slow Time | Proposed | 2026-12-25 |
 
 Start new records from [000-template.md](000-template.md).
 

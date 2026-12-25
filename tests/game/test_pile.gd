@@ -39,6 +39,38 @@ func test_the_same_seed_gives_the_same_start() -> void:
 		assert_eq(other.pieces()[i].transform, pile.pieces()[i].transform)
 
 
+func test_a_treasure_swaps_one_piece_and_leaves_the_rest_alone() -> void:
+	pile.fill(42, true)
+	var other := Pile.new()
+	add_child_autofree(other)
+	other.fill(42)
+	assert_eq(pile.pieces().size(), other.pieces().size() - 1)
+	for body: JunkBody in pile.pieces():
+		var same: JunkBody = other.pick([body.id])[0]
+		assert_eq([body.type, body.transform], [same.type, same.transform])
+	var again := Pile.new()
+	add_child_autofree(again)
+	again.fill(42, true)
+	assert_eq(again.treasure.position, pile.treasure.position)
+	assert_eq(again.beam.position, pile.beam.position)
+	assert_lt(pile.treasure.position.x * pile.beam.position.x, 0.0, "it starts opposite its beam")
+
+
+func test_the_treasure_settles_inside_and_away_from_the_core() -> void:
+	pile.core.freeze = false
+	for number: int in 3:
+		var fresh := Pile.new()
+		add_child(fresh)
+		fresh.fill(100 + number, true)
+		assert_gt(fresh.treasure.position.distance_to(fresh.core.position), 1.2)
+		await wait_physics_frames(120)
+		await wait_until(fresh.is_still, 8.0)
+		var at: Vector3 = fresh.treasure.position
+		assert_between(at.y, 0.3, Hold.RIM)
+		assert_lt(maxf(absf(at.x), absf(at.z)), Hold.HALF_WIDTH)
+		fresh.free()
+
+
 func test_only_the_core_passes_the_hatch() -> void:
 	for type: JunkType in JunkType.load_all():
 		var body: JunkBody = pile.add(type, Transform3D(Basis.IDENTITY, Vector3(0, 1.0, 0)))

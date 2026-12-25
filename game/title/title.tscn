@@ -1,0 +1,251 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/title/title.gd" id="title"]
+[ext_resource type="Script" path="res://game/world/backdrop.gd" id="backdrop"]
+[ext_resource type="Script" path="res://game/ui/toy_button.gd" id="toy_button"]
+[ext_resource type="Script" path="res://game/ui/captain_talk.gd" id="captain_talk"]
+[ext_resource type="Theme" path="res://game/ui/theme.tres" id="theme"]
+[ext_resource type="Script" path="res://game/title/logo.gd" id="logo"]
+[ext_resource type="Script" path="res://game/title/toy_drift.gd" id="toy_drift"]
+[ext_resource type="Texture2D" path="res://game/title/star.svg" id="star"]
+[ext_resource type="Texture2D" path="res://game/title/gear.svg" id="gear"]
+[ext_resource type="Texture2D" path="res://game/title/dumps.svg" id="dumps"]
+[ext_resource type="Texture2D" path="res://game/title/surprise.svg" id="surprise"]
+[ext_resource type="Texture2D" path="res://game/title/help.svg" id="help"]
+[ext_resource type="Shader" path="res://game/title/sheen.gdshader" id="sheen"]
+[ext_resource type="PackedScene" path="res://game/ui/dump_picker.tscn" id="dump_picker"]
+[ext_resource type="PackedScene" path="res://game/ui/help_panel.tscn" id="help_panel"]
+[ext_resource type="PackedScene" path="res://game/ui/settings_panel.tscn" id="settings_panel"]
+
+[sub_resource type="ShaderMaterial" id="play_sheen"]
+shader = ExtResource("sheen")
+shader_parameter/size = Vector2(900, 264)
+shader_parameter/radius = 60.0
+
+[node name="Title" type="Node3D"]
+script = ExtResource("title")
+
+[node name="Backdrop" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("backdrop")
+
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+keep_aspect = 0
+fov = 21.0
+near = 0.5
+
+[node name="Stage" type="Node3D" parent="Camera"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18)
+
+[node name="Logo" type="Node3D" parent="Camera/Stage"]
+unique_name_in_owner = true
+script = ExtResource("logo")
+
+[node name="Toys" type="Node3D" parent="Camera/Stage"]
+unique_name_in_owner = true
+script = ExtResource("toy_drift")
+
+[node name="Screen" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+
+[node name="Margins" type="MarginContainer" parent="Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Screen/Margins"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 32
+
+[node name="TopBar" type="HBoxContainer" parent="Screen/Margins/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StarPill" type="PanelContainer" parent="Screen/Margins/Column/TopBar"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"GlassPanel"
+
+[node name="Row" type="HBoxContainer" parent="Screen/Margins/Column/TopBar/StarPill"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Star" type="TextureRect" parent="Screen/Margins/Column/TopBar/StarPill/Row"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+texture = ExtResource("star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stars" type="Label" parent="Screen/Margins/Column/TopBar/StarPill/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0 / 36"
+
+[node name="Gap" type="Control" parent="Screen/Margins/Column/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Settings" type="Button" parent="Screen/Margins/Column/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+tooltip_text = "Settings"
+theme_override_constants/icon_max_width = 72
+icon = ExtResource("gear")
+icon_alignment = 1
+script = ExtResource("toy_button")
+
+[node name="Space" type="Control" parent="Screen/Margins/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Captain" type="Control" parent="Screen/Margins/Column/Space"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -480.0
+offset_right = 20.0
+offset_bottom = 60.0
+mouse_filter = 2
+script = ExtResource("captain_talk")
+words = "I had a bit of a
+clear-out. Turns out
+we needed those
+glowing cores."
+font_size = 43
+
+[node name="Play" type="Button" parent="Screen/Margins/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(900, 264)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"PlayButton"
+script = ExtResource("toy_button")
+
+[node name="Sheen" type="ColorRect" parent="Screen/Margins/Column/Play"]
+material = SubResource("play_sheen")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Word" type="Label" parent="Screen/Margins/Column/Play"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -16.0
+theme_type_variation = &"LoudLabel"
+theme_override_colors/font_color = Color(1, 0.98, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.36, 0.1, 0.05, 1)
+theme_override_colors/font_shadow_color = Color(0.36, 0.1, 0.05, 1)
+theme_override_constants/outline_size = 34
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 9
+theme_override_constants/shadow_outline_size = 34
+theme_override_font_sizes/font_size = 150
+text = "PLAY"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Next" type="Label" parent="Screen/Margins/Column/Play"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -88.0
+offset_bottom = -30.0
+theme_type_variation = &"DarkLabel"
+theme_override_font_sizes/font_size = 42
+text = "Dump 1: Tip of the Iceberg"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="Screen/Margins/Column"]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Dumps" type="Button" parent="Screen/Margins/Column/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(288, 204)
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/icon_max_width = 100
+theme_override_font_sizes/font_size = 37
+text = "Dumps"
+icon = ExtResource("dumps")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("toy_button")
+
+[node name="Surprise" type="Button" parent="Screen/Margins/Column/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(288, 204)
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/icon_max_width = 100
+theme_override_font_sizes/font_size = 37
+text = "Surprise"
+icon = ExtResource("surprise")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("toy_button")
+
+[node name="Help" type="Button" parent="Screen/Margins/Column/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(288, 204)
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/icon_max_width = 100
+theme_override_font_sizes/font_size = 37
+text = "How to play"
+icon = ExtResource("help")
+icon_alignment = 1
+vertical_icon_alignment = 0
+script = ExtResource("toy_button")
+
+[node name="Foot" type="Control" parent="Screen/Margins/Column"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DumpPicker" parent="Screen" instance=ExtResource("dump_picker")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="HelpPanel" parent="Screen" instance=ExtResource("help_panel")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="SettingsPanel" parent="Screen" instance=ExtResource("settings_panel")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

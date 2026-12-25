@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/junk/junk_part.gd" id="1_4ali7"]
 [ext_resource type="Script" path="res://game/junk/junk_type.gd" id="2_l1iba"]
+[ext_resource type="Mesh" path="res://game/junk/models/helmet.res" id="3_model"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_wsbv7"]
 radial_segments = 20
@@ -13,6 +14,7 @@ mesh = SubResource("SphereMesh_wsbv7")
 
 [resource]
 script = ExtResource("2_l1iba")
-name = "Ball"
-colour = Color(0.23921569, 0.60784316, 1, 1)
+name = "Helmet"
+colour = Color(0.1765, 0.4196, 1.0000, 1)
 parts = Array[ExtResource("1_4ali7")]([SubResource("Resource_76pwj")])
+model = ExtResource("3_model")

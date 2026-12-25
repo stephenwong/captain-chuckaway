@@ -32,3 +32,7 @@ graphify-out/
 .DS_Store
 Thumbs.db
 *:Zone.Identifier
+
+# Local screenshots and throwaway test copy
+.shots/
+prototypes/treasure-test/

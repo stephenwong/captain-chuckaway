@@ -10,7 +10,12 @@ Needs Godot 4.8 on the PATH as `godot`, and Python 3.
 - **Play it:** `godot --path .` (the mouse acts as a finger)
 - **Game tests:** `godot --headless --path . -s addons/gut/gut_cmdln.gd` runs everything in `tests/game/`.
 - **Document checks:** `python3 -m unittest discover -s tests`
-- **Simulated games:** `tools/simulate.sh` plays 48 practice piles each with a random and an aiming player, to check balance.
+- **Simulated games:** `tools/simulate.sh` plays 160 practice piles for each kind of simulated player, to check balance.
+- **Remaking the looks and sounds:** Only needed to change them, since the finished files are in the project (ADR 021, models, sounds and music made by scripts).
+  - **Sound effects:** `uv run tools/sound/make_sfx.py`, then check them with `tools/sound/measure.py`.
+  - **Music:** `tools/make_music.py`. **Junk models:** `tools/make_junk.py`, which needs a Python with Blender (`bpy`).
+  - **Captain portraits:** `tools/make_captain.py`, which needs Blender's Python too.
+  - **Buttons and panels:** `godot --headless --path . -s tools/make_theme.gd`.
 - **Old packing game:** It is kept only on the `archive/packing-game` branch.
 - **Layout:** Game code is in `game/`, plain rules in `game/rules/` and junk data in `game/junk/` (ADR 008, repository layout and rules split).
 - **Third-party code:** Do not edit `addons/gut`.

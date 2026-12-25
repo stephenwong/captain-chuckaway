@@ -2,6 +2,8 @@ class_name Implosion
 extends Node
 ## Collapses groups of junk: they swell, vanish into a point and drag in whatever is near.
 
+## A group has begun to swell and is about to collapse into its middle.
+signal gathering(at: Vector3, kind: String, colour: Color, size: int)
 signal blasted(at: Vector3, colour: Color, size: int)
 signal finished(biggest: int)
 
@@ -32,6 +34,9 @@ func start(groups: Array[Array]) -> void:
 		for body: JunkBody in bodies:
 			body.show_look(JunkBody.Look.CHOSEN)
 			body.swell(SWELL)
+		if not bodies.is_empty():
+			var type: JunkType = bodies[0].type
+			gathering.emit(Pull.middle(_places(bodies)), type.name.to_lower(), type.colour, bodies.size())
 
 
 ## Stops a collapse that has not happened yet.
@@ -43,9 +48,7 @@ func _collapse() -> void:
 	var biggest: int = 0
 	for group: Array in _groups:
 		biggest = maxi(biggest, group.size())
-		var places: Array[Vector3] = []
-		for body: JunkBody in group:
-			places.append(body.global_position)
+		var places: Array[Vector3] = _places(group)
 		var middle: Vector3 = Pull.middle(places)
 		for body: JunkBody in group:
 			body.suck_into(middle, _SUCK_TIME)
@@ -55,10 +58,18 @@ func _collapse() -> void:
 	finished.emit(biggest)
 
 
+func _places(group: Array) -> Array[Vector3]:
+	var places: Array[Vector3] = []
+	for body: JunkBody in group:
+		places.append(body.global_position)
+	return places
+
+
 ## Sleeping junk can otherwise hang in the air, so everything is woken too.
 func _pull_in(places: Array[Vector3]) -> void:
-	_pile.core.sleeping = false
-	_pile.core.linear_velocity += Pull.on_core(_pile.core.global_position, places)
+	for ball: Core in _pile.balls():
+		ball.sleeping = false
+		ball.linear_velocity += ball.pull_from(places)
 	for body: JunkBody in _pile.pieces():
 		body.sleeping = false
 		body.linear_velocity += Pull.at(body.global_position, places)

@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/result_stat.gd" id="script"]
+[ext_resource type="FontFile" path="res://game/fonts/lilita-one.ttf" id="loud"]
+
+[node name="ResultStat" type="PanelContainer"]
+layout_mode = 3
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"TilePanel"
+script = ExtResource("script")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -6
+
+[node name="Number" type="Label" parent="Rows"]
+layout_mode = 2
+theme_type_variation = &"DarkLabel"
+theme_override_fonts/font = ExtResource("loud")
+theme_override_font_sizes/font_size = 84
+horizontal_alignment = 1
+
+[node name="Words" type="Label" parent="Rows"]
+layout_mode = 2
+theme_type_variation = &"DarkLabel"
+theme_override_colors/font_color = Color(0.45, 0.37, 0.26, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
