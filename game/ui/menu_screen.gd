@@ -20,10 +20,14 @@ var _is_on_the_way: bool = false
 @onready var _settings: SettingsPanel = %SettingsPanel
 
 
+## Everything here is moved once a frame, not by physics. It is set this early so that whatever a screen adds
+## to itself starts out that way too.
+func _init() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+
 ## Connects the buttons and the panels. Each screen connects its own big button.
 func _set_up_menu() -> void:
-	# Everything here is moved once a frame, not by physics.
-	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	(%Dumps as Button).pressed.connect(_show_panel.bind(_picker))
 	(%Surprise as Button).pressed.connect(_start.bind(Dumps.SURPRISE))
 	(%Help as Button).pressed.connect(_show_panel.bind(_help))

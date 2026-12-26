@@ -159,3 +159,12 @@ func test_a_room_with_a_picture_missing_stays_still() -> void:
 		still.show_count(0)
 		still.show_count(12)
 		assert_null(still._mover, room)
+
+
+## If this were switched off too late, the sockets would start at the middle of the ship for a moment.
+func test_nothing_on_the_ship_is_smoothed_between_physics_steps() -> void:
+	var ship: Ship = await _open_ship()
+	assert_eq(ship.physics_interpolation_mode, Node.PHYSICS_INTERPOLATION_MODE_OFF)
+	assert_false(ship._sockets.is_physics_interpolated())
+	var fresh: MenuScreen = autofree(MenuScreen.new())
+	assert_eq(fresh.physics_interpolation_mode, Node.PHYSICS_INTERPOLATION_MODE_OFF, "before anything is added to it")
