@@ -36,7 +36,7 @@ func start(groups: Array[Array]) -> void:
 			body.swell(SWELL)
 		if not bodies.is_empty():
 			var type: JunkType = bodies[0].type
-			gathering.emit(Pull.middle(_places(bodies)), type.name.to_lower(), type.colour, bodies.size())
+			gathering.emit(Pull.middle(_places(bodies)), type.kind(), type.colour, bodies.size())
 
 
 func _collapse() -> void:

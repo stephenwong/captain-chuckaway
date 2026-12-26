@@ -47,8 +47,4 @@ func _build(clouds: Texture3D, sun: Vector3, bands: float, has_ring: bool) -> vo
 
 func _add(mesh: Mesh, look: ShaderMaterial, sun: Vector3) -> void:
 	look.set_shader_parameter(&"sun", sun)
-	var model := MeshInstance3D.new()
-	model.mesh = mesh
-	model.material_override = look
-	model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(model)
+	Looks.show(self, mesh, look)

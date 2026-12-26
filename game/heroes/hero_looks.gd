@@ -8,32 +8,21 @@ const LAYER: int = 2
 const _STEEL := Color("1b2547")
 const _CYAN := Color("4ff5e6")
 const _TOILET: String = "res://game/junk/toilet.tres"
-
-static var _made: Dictionary[StringName, Mesh] = {}
-## Kept once loaded. Reading one again in the middle of play makes the game stutter.
-static var _shaders: Dictionary[String, Shader] = {}
+## The top of the toilet's tank.
+const _HAT_AT := Vector3(-0.17, 0.575, -0.36)
 
 
 ## A new paint that uses one of the shaders in this folder.
 static func paint(shader: String, settings: Dictionary[StringName, Variant] = {}, order: int = 0) -> ShaderMaterial:
-	if not _shaders.has(shader):
-		_shaders[shader] = load(FOLDER + shader + ".gdshader")
-	var fresh := ShaderMaterial.new()
-	fresh.shader = _shaders[shader]
-	fresh.render_priority = order
+	var fresh: ShaderMaterial = Looks.paint(FOLDER + shader + ".gdshader", order)
 	for key: StringName in settings:
 		fresh.set_shader_parameter(key, settings[key])
 	return fresh
 
 
 static func show(parent: Node3D, mesh: Mesh, look: Material, has_shadow: bool = false) -> MeshInstance3D:
-	var model := MeshInstance3D.new()
-	model.mesh = mesh
-	model.material_override = look
+	var model: MeshInstance3D = Looks.show(parent, mesh, look, has_shadow)
 	model.layers = LAYER
-	if not has_shadow:
-		model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(model)
 	return model
 
 
@@ -62,7 +51,7 @@ static func square(size: float) -> Mesh:
 
 ## Three chunky rings around the core, with a glowing stud wherever two of them meet.
 static func cage() -> Mesh:
-	return _keep(&"cage", func() -> Mesh:
+	return Looks.mesh("heroes/cage", func() -> Mesh:
 		var toy := ToyMesh.new().painted(_STEEL)
 		for turn: Vector3 in [Vector3.ZERO, Vector3(90, 0, 0), Vector3(0, 0, 90)]:
 			toy.at(Vector3.ZERO, turn).ring(0.492, 0.058)
@@ -75,11 +64,11 @@ static func cage() -> Mesh:
 ## The junk toilet's own model when it has one, so that the joke is clear.
 static func toilet() -> Mesh:
 	var shared: Mesh = load(_TOILET).get("model") as Mesh
-	return shared if shared != null else _keep(&"toilet", _make_toilet)
+	return shared if shared != null else Looks.mesh("heroes/toilet", _make_toilet)
 
 
 static func santa_hat() -> Mesh:
-	return _keep(&"hat", func() -> Mesh:
+	return Looks.mesh("heroes/hat", func() -> Mesh:
 		var toy := ToyMesh.new()
 		toy.painted(Color("e3202e"))
 		toy.at(Vector3(0, 0.02, 0)).turned(PackedVector2Array([
@@ -97,9 +86,18 @@ static func santa_hat() -> Mesh:
 		return toy.finish())
 
 
+## Puts the hat on the tank of a golden toilet. See show_solid for what makes it solid.
+static func wear_santa_hat(toilet_looks: Node3D, is_solid: bool = false) -> MeshInstance3D:
+	var cloth: ShaderMaterial = paint("toy", {&"roughness": 0.6})
+	var hat: MeshInstance3D = (
+		show_solid(toilet_looks, santa_hat(), cloth) if is_solid else show(toilet_looks, santa_hat(), cloth))
+	hat.transform = Transform3D(Basis.from_euler(Vector3(0.05, 0.4, 0.2)), _HAT_AT)
+	return hat
+
+
 ## A round toy flying saucer. Its belly points down, and its beam comes out of there.
 static func pod() -> Mesh:
-	return _keep(&"pod", func() -> Mesh:
+	return Looks.mesh("heroes/pod", func() -> Mesh:
 		var toy := ToyMesh.new()
 		toy.painted(Color("6b4fe0")).at(Vector3.ZERO).turned(PackedVector2Array([
 			Vector2(0.2, -0.25), Vector2(0.3, -0.25), Vector2(0.42, -0.15), Vector2(0.56, -0.07), Vector2(0.56, 0.0)]))
@@ -123,7 +121,7 @@ static func pod() -> Mesh:
 
 
 static func dome() -> Mesh:
-	return _keep(&"dome", func() -> Mesh:
+	return Looks.mesh("heroes/dome", func() -> Mesh:
 		return ToyMesh.new().at(Vector3(0, 0.2, 0)).turned(PackedVector2Array([
 			Vector2(0.28, 0), Vector2(0.29, 0.16), Vector2(0.24, 0.27), Vector2(0.12, 0.33), Vector2(0, 0.33)])).finish())
 
@@ -148,9 +146,3 @@ static func _make_toilet() -> Mesh:
 	toy.at(Vector3(0, 0.54, -0.36)).turned(PackedVector2Array([
 		Vector2(0.08, -0.02), Vector2(0.08, 0.02), Vector2(0, 0.025)]), 1, 20)
 	return toy.finish()
-
-
-static func _keep(key: StringName, make: Callable) -> Mesh:
-	if not _made.has(key):
-		_made[key] = make.call()
-	return _made[key]

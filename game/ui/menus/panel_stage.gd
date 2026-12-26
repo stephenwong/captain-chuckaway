@@ -231,7 +231,7 @@ func _add_bench(hole: float) -> void:
 		var behind := Vector3(0, -0.25, side * (depth + hole) / 2.0)
 		_add_block(Vector3(_BENCH - hole, 0.5, depth * 2.0), beside, paint)
 		_add_block(Vector3(hole * 2.0, 0.5, depth - hole), behind, paint)
-		var light: Material = Effects.glow(_CYAN)
+		var light: Material = Looks.glow(_CYAN)
 		_add_block(Vector3(0.09, 0.09, hole * 2.0 + 0.09), Vector3(side * hole, 0.03, 0), light)
 		_add_block(Vector3(hole * 2.0 + 0.09, 0.09, 0.09), Vector3(0, 0.03, side * hole), light)
 
@@ -253,12 +253,12 @@ func _burst(at: Vector3, colour: Color) -> void:
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.455
 	ring.outer_radius = 0.5
-	var glow: StandardMaterial3D = Effects.glow(Color(colour.lightened(0.6), 0.95), true)
+	var glow: StandardMaterial3D = Looks.glow(Color(colour.lightened(0.6), 0.95), true)
 	ring.material = glow
 	var hoop: MeshInstance3D = _add_model(ring, at)
 	hoop.rotation.x = 0.35
 	hoop.scale = Vector3.ONE * 0.2
-	var white: StandardMaterial3D = Effects.glow(Color(colour.lightened(0.6), 0.99), true)
+	var white: StandardMaterial3D = Looks.glow(Color(colour.lightened(0.6), 0.99), true)
 	white.albedo_texture = _SOFT
 	white.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	white.billboard_keep_scale = true
@@ -291,7 +291,7 @@ func _add_bits(at: Vector3, colour: Color) -> void:
 	bit.height = 0.22
 	bit.radial_segments = 10
 	bit.rings = 5
-	bit.material = Effects.glow(colour.lightened(0.35))
+	bit.material = Looks.glow(colour.lightened(0.35))
 	var shrink := Curve.new()
 	shrink.add_point(Vector2(0, 1))
 	shrink.add_point(Vector2(1, 0))
@@ -318,7 +318,7 @@ func _add_surroundings() -> void:
 	star.height = 0.08
 	star.radial_segments = 8
 	star.rings = 4
-	star.material = Effects.glow(Color("c9d2ff"))
+	star.material = Looks.glow(Color("c9d2ff"))
 	var stars := MultiMesh.new()
 	stars.transform_format = MultiMesh.TRANSFORM_3D
 	stars.mesh = star

@@ -55,18 +55,6 @@ func _notification(what: int) -> void:
 			whirl.free()
 
 
-## An unlit colour. Set through to draw it in front of everything, so buried things still show.
-static func glow(colour: Color, through: bool = false) -> StandardMaterial3D:
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = colour
-	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	paint.no_depth_test = through
-	paint.render_priority = 1 if through else 0
-	if colour.a < 1.0:
-		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	return paint
-
-
 ## Draws every effect once, far too small to see, so that the first tap does not stutter.
 func prewarm() -> void:
 	_camera.add_child(FxWarmUp.new())

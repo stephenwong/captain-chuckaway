@@ -12,7 +12,7 @@ extends PanelContainer
 func _ready() -> void:
 	($Rows/Words as Label).text = words
 	_number.text = before + "0"
-	resized.connect(func() -> void: pivot_offset = size / 2.0)
+	pivot_offset_ratio = Vector2.ONE * 0.5
 
 
 func count_to(value: int, delay: float) -> void:

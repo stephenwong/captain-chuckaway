@@ -70,8 +70,8 @@ func test_the_whole_pile_drains_away_at_the_end() -> void:
 
 func test_every_kind_of_junk_throws_something_of_its_own() -> void:
 	for type: JunkType in JunkType.load_all():
-		assert_has(FxKinds.ALL, type.name.to_lower())
-		assert_false(FxKinds.extras(type.name.to_lower()).is_empty())
+		assert_has(FxKinds.ALL, type.kind())
+		assert_false(FxKinds.extras(type.kind()).is_empty())
 
 
 func _touch(is_down: bool) -> void:

@@ -148,12 +148,7 @@ func _add_card(paint: ShaderMaterial, place: Rect2, z: float, order: int) -> voi
 	square.size = there.size
 	# The corners are in the ship's own metres, which the plain hull needs.
 	square.center_offset = Vector3(there.get_center().x, there.get_center().y, 0.0)
-	var card := MeshInstance3D.new()
-	card.mesh = square
-	card.material_override = paint
-	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	card.position.z = z
-	add_child(card)
+	Looks.show(self, square, paint).position.z = z
 
 
 ## A wall and a floor in one colour each, until the real picture exists.

@@ -317,11 +317,7 @@ func _glow_with(paint: ShaderMaterial) -> void:
 
 
 func _add_model(mesh: Mesh, paint: Material, at: Vector3 = Vector3.ZERO) -> MeshInstance3D:
-	var model := MeshInstance3D.new()
-	model.mesh = mesh
-	model.material_override = paint
+	# No shadows: the walls would hide the pile from the sun, and the rest has nothing below it to shade.
+	var model: MeshInstance3D = Looks.show(self, mesh, paint)
 	model.position = at
-	# The walls would hide the pile from the sun, and the rest has nothing below it to shade.
-	model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(model)
 	return model

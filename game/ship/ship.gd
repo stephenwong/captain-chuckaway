@@ -1,5 +1,5 @@
 class_name Ship
-extends Node3D
+extends MenuScreen
 ## The crew's home between dumps, cut open like a doll's house. It lights up as the cores come home.
 
 const _STANDS: Dictionary[StringName, Vector3] = CrewLights.PLACES
@@ -12,7 +12,6 @@ const _MARKS: Dictionary[StringName, Vector3] = {
 	&"captain": Vector3(0.36, 1.35, 0), &"pip": Vector3(0.0, 1.58, 0), &"clause": Vector3(0.3, 1.45, 0),
 }
 const _TOILET_MARK := Vector3(0.3, 1.05, 0)
-const _EDGE: float = 44.0
 ## Space above the big button and under the top bar, in pixels.
 const _GAP: float = 24.0
 ## Hull shown around a room in a close-up, in metres.
@@ -54,12 +53,6 @@ var _is_telling: bool = false
 var _has_skipped: bool = false
 ## How many lines each person, or empty room, has said by the way.
 var _turns: Dictionary[StringName, int] = {}
-var _age: float = 0.0
-## The panel on top of the ship, or null.
-var _open: Control
-var _is_leaving: bool = false
-## True while how to play is shown on the way to a game, and not just to read it.
-var _is_on_the_way: bool = false
 
 var _rooms: Dictionary[StringName, ShipRoom] = {}
 var _crew: Dictionary[StringName, CrewMember] = {}
@@ -74,15 +67,8 @@ var _toilet_mark := SpeechMark.new()
 ## Darkness around the room in close-up.
 var _shade := ColorRect.new()
 
-@onready var _camera: Camera3D = %Camera
-@onready var _margins: MarginContainer = %Margins
-@onready var _top_bar: Control = %TopBar
 @onready var _back: Button = %Back
 @onready var _go: Button = %Go
-@onready var _word: Label = %Word
-@onready var _picker: DumpPicker = %DumpPicker
-@onready var _help: HelpPanel = %HelpPanel
-@onready var _settings: SettingsPanel = %SettingsPanel
 
 
 ## Call this once the save is loaded, so the ship knows which cores are news when it first opens.
@@ -94,23 +80,12 @@ static func remember_count() -> void:
 func _ready() -> void:
 	Settings.load_all()
 	remember_count()
-	# Everything here is moved once a frame, not by physics.
-	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_make_space()
 	_furnish()
 	_add_talk()
-	_go.pressed.connect(_on_go)
+	_set_up_menu()
+	_go.pressed.connect(_start_next)
 	_back.pressed.connect(_leave_room)
-	(%Dumps as Button).pressed.connect(_show_panel.bind(_picker))
-	(%Surprise as Button).pressed.connect(_start.bind(Dumps.SURPRISE))
-	(%Help as Button).pressed.connect(_show_panel.bind(_help))
-	(%Settings as Button).pressed.connect(_show_panel.bind(_settings))
-	_picker.picked.connect(_start)
-	for panel: Control in [_picker, _help, _settings]:
-		panel.connect(&"closed", _on_closed.bind(panel))
-	_word.resized.connect(func() -> void: _word.pivot_offset = _word.size / 2.0)
-	for button: Button in [%Dumps, %Surprise, %Help]:
-		_lower_icon(button)
 	_back.hide()
 	# Someone who has never been here before sees every light come on.
 	_show_lights(0 if "first" not in Settings.heard else mini(_seen, Story.beaten_count()))
@@ -118,15 +93,12 @@ func _ready() -> void:
 	if _shown == _count:
 		_wait = _PAUSE
 	_sockets.show_count(_shown)
-	get_viewport().size_changed.connect(_fit)
-	_margins.sort_children.connect(_fit_scene, CONNECT_DEFERRED)
-	_fit()
+	_keep_fitting()
 	Sound.play_music(&"menu")
 
 
 func _process(delta: float) -> void:
-	_age += minf(delta, 0.05)
-	_word.scale = Vector2.ONE * (1.0 + sin(_age * 3.2) * 0.018)
+	_pulse(delta, 0.018)
 	for room: StringName in _HOMES:
 		_lights.set_room(_HOMES[room], _rooms[room].light)
 	_place_marks()
@@ -141,14 +113,13 @@ func _notification(what: int) -> void:
 		return
 	Sound.ui_back()
 	if _open != null:
-		_open.call(&"close")
+		_open.close()
 	elif _chat.is_open():
 		_chat.close()
 	elif _room != &"":
 		_show_room(&"")
 	else:
-		_is_leaving = true
-		Curtain.go(Curtain.TITLE)
+		_leave(Curtain.TITLE)
 
 
 ## The chat box comes first, so a tap only gets here while nobody is talking.
@@ -211,7 +182,7 @@ func _refresh() -> void:
 	_reached = Story.chapters()
 	_light_time = minf(_LIGHTS_TIME / maxi(_count - _shown, 1), _SLOWEST_LIGHT)
 	_toilet.visible = Story.has_toilet()
-	(%Stars as Label).text = "%d / %d" % [Settings.star_count(), Dumps.ALL.size() * 3]
+	_show_stars()
 	var dump: int = Story.next_dump()
 	_word.text = "SURPRISE" if dump == Dumps.SURPRISE else "DUMP %d" % (dump + 1)
 	(%Next as Label).text = "A new pile every time" if dump == Dumps.SURPRISE else Dumps.named(dump)
@@ -264,47 +235,13 @@ func _on_chat_closed() -> void:
 		_show_room(&"")
 
 
-func _on_go() -> void:
-	if Settings.seen_help:
-		_start(Story.next_dump())
-	else:
-		_is_on_the_way = true
-		_show_panel(_help)
-
-
-func _start(dump: int) -> void:
-	# The curtain ignores a new scene while it is still opening on this one.
-	if _is_leaving or Curtain.is_running():
-		return
-	_is_leaving = true
-	Game.choose(dump)
-	Curtain.go(Curtain.GAME)
-
-
-func _show_panel(panel: Control) -> void:
-	if _open != null or _is_leaving:
-		return
-	_open = panel
-	panel.call(&"open")
-
-
-func _on_closed(panel: Control) -> void:
-	if _open != panel:
-		return
-	_open = null
+func _panel_closed() -> void:
 	_wait = maxf(_wait, _PAUSE)
 	_refresh()
 	# The stars may have been reset.
 	if _count < _shown:
 		_finish_lights()
 		_turns.clear()
-	if panel != _help:
-		return
-	Settings.seen_help = true
-	Settings.save()
-	# The first ever press of the big button stops here to explain the game, then carries on.
-	if _is_on_the_way:
-		_start(Story.next_dump())
 
 
 ## A chat would cover half of the whole ship, so it ends here.
@@ -414,17 +351,12 @@ func _add_clouds() -> void:
 	clouds.height = 256
 	clouds.noise = noise
 	clouds.color_ramp = paint
-	var look: StandardMaterial3D = Effects.glow(Color.WHITE)
+	var look: StandardMaterial3D = Looks.glow(Color.WHITE)
 	look.albedo_texture = clouds
 	var there: Rect2 = ShipView.pushed_back(Rect2(-13, -12, 26, 26), _SPACE_Z)
 	var sheet := QuadMesh.new()
 	sheet.size = there.size
-	sheet.material = look
-	var card := MeshInstance3D.new()
-	card.mesh = sheet
-	card.position = Vector3(there.get_center().x, there.get_center().y, _SPACE_Z)
-	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(card)
+	Looks.show(self, sheet, look).position = Vector3(there.get_center().x, there.get_center().y, _SPACE_Z)
 
 
 func _furnish() -> void:
@@ -453,30 +385,6 @@ func _add_talk() -> void:
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_chat.line_shown.connect(func(who: StringName) -> void: _crew[who].play(&"look"))
 	_chat.closed.connect(_on_chat_closed)
-
-
-## The shared button look is made for words, so an icon on top needs a little more room above it.
-func _lower_icon(button: Button) -> void:
-	for state: StringName in [&"normal", &"hover", &"pressed"]:
-		var box: StyleBox = button.get_theme_stylebox(state).duplicate()
-		box.content_margin_top += 14.0
-		box.content_margin_bottom -= 6.0
-		button.add_theme_stylebox_override(state, box)
-
-
-## Keeps the buttons clear of the camera hole and the round corners.
-func _fit() -> void:
-	var clear := Rect2(Vector2.ZERO, _screen())
-	if OS.has_feature("mobile"):
-		var safe := Rect2(DisplayServer.get_display_safe_area())
-		var to_canvas: float = clear.size.x / DisplayServer.window_get_size().x
-		clear = Rect2(safe.position * to_canvas, safe.size * to_canvas)
-	var after: Vector2 = _screen() - clear.end
-	_margins.add_theme_constant_override("margin_left", int(_EDGE + clear.position.x))
-	_margins.add_theme_constant_override("margin_top", int(_EDGE + clear.position.y))
-	_margins.add_theme_constant_override("margin_right", int(_EDGE + after.x))
-	_margins.add_theme_constant_override("margin_bottom", int(_EDGE + after.y))
-	_fit_scene()
 
 
 func _fit_scene() -> void:

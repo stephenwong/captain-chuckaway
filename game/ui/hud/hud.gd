@@ -64,9 +64,10 @@ func _ready() -> void:
 	(%OpenSettings as Button).pressed.connect(_open_settings)
 	_settings.closed.connect(_open_menu)
 	(%Leave as Button).pressed.connect(leave_pressed.emit)
+	# The middle stays in place when one of these is scaled, whatever its size becomes.
 	for part: Control in [
 			_message_pill, _intro, %MenuCard, %Leave, %Next, %ReplayAgain, %HomeAgain, %OpenMenu, %Goals, %DumpTitle]:
-		_grow_from_middle(part)
+		part.pivot_offset_ratio = Vector2.ONE * 0.5
 	get_viewport().size_changed.connect(_avoid_notches)
 	_avoid_notches()
 
@@ -289,12 +290,6 @@ func _mark_taps_goal() -> void:
 		_meet(_taps_goal)
 
 
-## Keeps the middle in place when a part is scaled, whatever its size becomes.
-func _grow_from_middle(part: Control) -> void:
-	part.resized.connect(func() -> void: part.pivot_offset = part.size / 2.0)
-	part.pivot_offset = part.size / 2.0
-
-
 func _close_menu() -> void:
 	get_tree().paused = false
 	_fade_menu(0.0).tween_callback(_menu.hide)
@@ -347,21 +342,4 @@ func _come_in(title: String) -> void:
 
 
 func _avoid_notches() -> void:
-	var gaps := Vector4(_EDGE, _EDGE, _EDGE, _EDGE)
-	if OS.has_feature("mobile"):
-		gaps += _notch_gaps()
-	_margins.add_theme_constant_override("margin_left", int(gaps.x))
-	_margins.add_theme_constant_override("margin_top", int(gaps.y))
-	_margins.add_theme_constant_override("margin_right", int(gaps.z))
-	_margins.add_theme_constant_override("margin_bottom", int(gaps.w))
-	_banner.offset_top = gaps.y + _taps.custom_minimum_size.y + _BANNER_GAP
-
-
-## How far the camera hole and rounded corners reach in from the left, top, right and bottom.
-func _notch_gaps() -> Vector4:
-	var safe := Rect2(DisplayServer.get_display_safe_area())
-	var window := Vector2(DisplayServer.window_get_size())
-	var to_canvas: float = get_viewport_rect().size.x / window.x
-	return Vector4(
-		safe.position.x, safe.position.y, window.x - safe.end.x, window.y - safe.end.y
-	) * to_canvas
+	_banner.offset_top = SafeArea.fit(_margins, _EDGE).y + _taps.custom_minimum_size.y + _BANNER_GAP

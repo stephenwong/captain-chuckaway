@@ -28,7 +28,7 @@ func _ready() -> void:
 		&"deep": Color("0a8fd6"), &"bright": Color("6bffff"),
 	}))
 	_cages = _crowd(_make_cage(), HeroLooks.paint("toy", {&"roughness": 0.3}))
-	_glows = _crowd(HeroLooks.square(_GLOW_SIZE), _make_glow())
+	_glows = _crowd(HeroLooks.square(_GLOW_SIZE), Looks.soft_glow(_GLOW))
 	for i: int in _sockets.instance_count:
 		_sockets.set_instance_transform(i, Transform3D(Basis.IDENTITY, place_of(i)))
 	show_count(0)
@@ -114,11 +114,3 @@ func _make_cage() -> Mesh:
 	for turn: Vector3 in [Vector3.ZERO, Vector3(90, 0, 0), Vector3(0, 0, 90)]:
 		toy.at(Vector3.ZERO, turn).ring(_HEART * 1.1, 0.01, 24, 6)
 	return toy.finish()
-
-
-func _make_glow() -> Material:
-	var paint: StandardMaterial3D = Effects.glow(_GLOW)
-	paint.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	paint.albedo_texture = EngineGlow.soft_disc()
-	return paint

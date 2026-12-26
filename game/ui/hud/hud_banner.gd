@@ -15,7 +15,7 @@ var _bounce: Tween
 
 
 func _ready() -> void:
-	_pill.resized.connect(func() -> void: _pill.pivot_offset = _pill.size / 2.0)
+	_pill.pivot_offset_ratio = Vector2.ONE * 0.5
 
 
 ## Splat is the colour of the burst behind the words.

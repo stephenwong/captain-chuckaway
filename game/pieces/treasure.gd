@@ -10,8 +10,6 @@ const BEAM_TIME: float = 1.1
 ## How far it swings around the beam on its way up, and how many times.
 const _SWING: float = 0.32
 const _TURNS: float = 1.5
-## The top of the tank, where the Santa hat sits.
-const _HAT_AT := Vector3(-0.17, 0.575, -0.36)
 ## How much closer it is shown during the ride, so that junk cannot hide it.
 const _IN_FRONT: float = 3.0
 
@@ -70,12 +68,10 @@ func _build() -> void:
 
 
 func _wear_hat() -> void:
-	var lean := Transform3D(Basis.from_euler(Vector3(0.05, 0.4, 0.2)), _HAT_AT)
-	_solid.append(HeroLooks.show_solid(_looks, HeroLooks.santa_hat(), HeroLooks.paint("toy", {&"roughness": 0.6})))
+	_solid.append(HeroLooks.wear_santa_hat(_looks, true))
 	_ghosts.append(HeroLooks.show(_looks, HeroLooks.santa_hat(), HeroLooks.paint("gold_ghost", {
 		&"keep_paint": 1.0, &"line": Color("fff3ea")}, 2)))
-	_solid[-1].transform = lean
-	_ghosts[-1].transform = lean
+	_ghosts[-1].transform = _solid[-1].transform
 	_hat = [_solid[-1], _ghosts[-1]]
 
 

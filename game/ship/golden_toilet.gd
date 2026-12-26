@@ -5,8 +5,6 @@ extends Node3D
 ## Its own model has its middle at the origin, and is about a metre tall.
 const _LIFT: float = 0.5
 const _TURN: float = -0.5
-## The top of the tank, as in Treasure.
-const _HAT_AT := Vector3(-0.17, 0.575, -0.36)
 const _FLUSH_TIME: float = 0.9
 
 var _body := Node3D.new()
@@ -22,8 +20,7 @@ func _ready() -> void:
 	_body.position.y = _LIFT
 	_body.rotation.y = _TURN
 	HeroLooks.show(_body, HeroLooks.toilet(), HeroLooks.paint("gold"))
-	_hat = HeroLooks.show(_body, HeroLooks.santa_hat(), HeroLooks.paint("toy", {&"roughness": 0.6}))
-	_hat.transform = Transform3D(Basis.from_euler(Vector3(0.05, 0.4, 0.2)), _HAT_AT)
+	_hat = HeroLooks.wear_santa_hat(_body)
 	HeroLooks.show(_body, HeroLooks.square(2.0), _shine)
 	HeroLooks.show(_body, ToyMesh.confetti(10, 1, Vector2(0.0, 1.0)), HeroLooks.paint("stars", {}, 1))
 	apply_festive()

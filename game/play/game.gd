@@ -274,7 +274,7 @@ func _biggest(among: Array[Array]) -> Array:
 
 ## The name of the junk in a group, such as "crate".
 func _kind_of(group: Array) -> String:
-	return pile.pick(group)[0].type.name.to_lower()
+	return pile.pick(group)[0].type.kind()
 
 
 func _on_blasted(at: Vector3, colour: Color, size: int) -> void:
@@ -326,7 +326,7 @@ func _show_rescue() -> void:
 			var bodies: Array[JunkBody] = pile.pick(group)
 			for body: JunkBody in bodies:
 				body.flash()
-			hud.show_rescue(bodies[0].type.name.to_lower())
+			hud.show_rescue(bodies[0].type.kind())
 			effects.rescue_made()
 			return
 

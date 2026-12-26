@@ -13,6 +13,11 @@ const FOLDER: String = "res://game/junk/"
 @export var model: Mesh
 
 
+## The name that sounds, effects and pictures know it by.
+func kind() -> String:
+	return name.to_lower()
+
+
 ## Every kind, always in the same order.
 static func load_all() -> Array[JunkType]:
 	var files: PackedStringArray = ResourceLoader.list_directory(FOLDER)

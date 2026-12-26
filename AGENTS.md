@@ -37,8 +37,8 @@ Needs Godot 4.8 on the PATH as `godot`, and Python 3.
 | `game/crew/` | The moving characters (ADR 023, moving crew characters) |
 | `game/heroes/` | Models and paints of the core, golden toilet and rescue pod |
 | `game/world/` | What stands behind and around the pile: sky, hold and hatch |
-| `game/fx/` | Blasts, dust and other effects |
-| `game/ui/` | Shared parts such as buttons, and `curtain.gd`, which swaps scenes. `hud/` is for during a dump, `results/` for after it, `menus/` for panels, `talk/` for speech bubbles, and `icons/` and `theme/` serve them all |
+| `game/fx/` | Blasts, dust and other effects, and `looks.gd`, which makes the paints, glows and shapes that everything shares |
+| `game/ui/` | Shared parts such as buttons, `curtain.gd`, which swaps scenes, `menu_screen.gd`, which the title and the ship are built on, and `safe_area.gd`, which keeps clear of the camera hole. `hud/` is for during a dump, `results/` for after it, `menus/` for panels, `talk/` for speech bubbles, and `icons/` and `theme/` serve them all |
 | `game/audio/` | Sound and music, all played through `sound.gd` |
 | `tests/` | Document checks in Python, with the game's own tests in `tests/game/` |
 | `tools/` | Scripts that make the art, sound and music, plus `windows.sh` and `simulate.sh` |

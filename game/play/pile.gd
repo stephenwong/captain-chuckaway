@@ -116,7 +116,7 @@ func add(type: JunkType, at: Transform3D) -> JunkBody:
 	_next_id += 1
 	body.transform = at
 	body.landed.connect(func(speed: float) -> void:
-		junk_landed.emit(body.type.name.to_lower(), speed, body.global_position))
+		junk_landed.emit(body.type.kind(), speed, body.global_position))
 	add_child(body)
 	body.reset_physics_interpolation()
 	return body

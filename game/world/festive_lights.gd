@@ -65,11 +65,7 @@ func _add_wire() -> void:
 			tool.add_vertex(at + wide * 0.009)
 			tool.add_vertex(at - wide * 0.009)
 		tool.commit(wire)
-	var model := MeshInstance3D.new()
-	model.mesh = wire
-	model.material_override = paint
-	model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(model)
+	Looks.show(self, wire, paint)
 
 
 ## A place on the string. Whole numbers are the corners of the hold.

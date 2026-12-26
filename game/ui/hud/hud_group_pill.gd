@@ -20,7 +20,7 @@ var _pop: Tween
 
 
 func _ready() -> void:
-	resized.connect(func() -> void: pivot_offset = size / 2.0)
+	pivot_offset_ratio = Vector2.ONE * 0.5
 	hide()
 
 

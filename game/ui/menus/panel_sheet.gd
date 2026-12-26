@@ -252,13 +252,6 @@ func _set_dim(amount: float) -> void:
 
 ## Keeps the card clear of the camera hole and the rounded corners.
 func _avoid_notches() -> void:
-	var top: float = 0.0
-	var bottom: float = 0.0
-	if OS.has_feature("mobile"):
-		var safe: Rect2i = DisplayServer.get_display_safe_area()
-		var window: Vector2i = DisplayServer.window_get_size()
-		var to_canvas: float = get_viewport_rect().size.x / window.x
-		top = safe.position.y * to_canvas
-		bottom = (window.y - safe.end.y) * to_canvas
-	_area.add_theme_constant_override("margin_top", _EDGE + int(top))
-	_area.add_theme_constant_override("margin_bottom", _EDGE + int(bottom))
+	var gaps: Vector4 = SafeArea.gaps(get_viewport())
+	_area.add_theme_constant_override("margin_top", _EDGE + int(gaps.y))
+	_area.add_theme_constant_override("margin_bottom", _EDGE + int(gaps.w))

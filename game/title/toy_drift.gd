@@ -113,7 +113,7 @@ func poke(camera: Camera3D, finger: Vector2) -> void:
 	elif things[best] == _toilet:
 		Sound.toilet_flushed()
 	else:
-		Sound.landing(_types[best % _types.size()].name.to_lower(), 6.0)
+		Sound.landing(_types[best % _types.size()].kind(), 6.0)
 
 
 ## A quick swell that dies away after a poke.
@@ -166,7 +166,7 @@ func _shows_through(model: MeshInstance3D) -> bool:
 ## A veil in the colour of space, so that far toys look far.
 func _add_haze(toy: Node3D) -> void:
 	if _haze == null:
-		_haze = Effects.glow(Color(0.13, 0.09, 0.32, 0.55))
+		_haze = Looks.glow(Color(0.13, 0.09, 0.32, 0.55))
 	for piece: MeshInstance3D in toy.get_children():
 		piece.material_overlay = _haze
 		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
