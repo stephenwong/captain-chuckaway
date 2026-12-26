@@ -254,7 +254,7 @@ func _on_left(ball: Core) -> void:
 		# It rolled out by itself between taps, so let the pile settle and check again.
 		_press([])
 		hud.show_leave(false)
-		_waiting.assign(pile.kinds().keys())
+		_hold_all_back()
 		_settle()
 
 
@@ -282,6 +282,11 @@ func _on_blasted(at: Vector3, colour: Color, size: int) -> void:
 	_backdrop.flash(colour, clampf(size / 12.0, 0.25, 1.0))
 
 
+## No piece that is in the pile now may set off a chain, because the player has not tapped.
+func _hold_all_back() -> void:
+	_waiting.assign(pile.kinds().keys())
+
+
 ## Gives a free match over the hatch once a low core has been stuck for long enough.
 func _rescue() -> bool:
 	if run.won:
@@ -303,7 +308,7 @@ func _rescue() -> bool:
 	pile.convert_pieces(changes)
 	_is_rescuing = true
 	# The match is for the player to tap, so nothing goes off by itself.
-	_waiting.assign(pile.kinds().keys())
+	_hold_all_back()
 	_log("rescue")
 	_settle()
 	return true
@@ -331,7 +336,7 @@ func _shake_pile() -> void:
 	hud.show_message("No groups left. Shaking the pile!")
 	pile.jolt()
 	# Whatever the shake forms is for the player to tap, so none of it goes off by itself.
-	_waiting.assign(pile.kinds().keys())
+	_hold_all_back()
 	effects.pile_shaken()
 	_settle()
 

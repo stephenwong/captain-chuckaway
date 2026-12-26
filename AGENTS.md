@@ -16,21 +16,39 @@ Needs Godot 4.8 on the PATH as `godot`, and Python 3.
 - **Game tests:** `godot --headless --path . -s addons/gut/gut_cmdln.gd` runs everything in `tests/game/`.
 - **Document checks:** `python3 -m unittest discover -s tests`
 - **Simulated games:** `tools/simulate.sh` plays 160 practice piles for each kind of simulated player, to check balance.
-- **Remaking the looks and sounds:** Only needed to change them, since the finished files are in the project (ADR 021, models, sounds and music made by scripts).
-  - **Sound effects:** `uv run tools/sound/make_sfx.py`, then check them with `tools/sound/measure.py`.
-  - **Music:** `tools/make_music.py`. **Junk models:** `tools/make_junk.py`, which needs a Python with Blender (`bpy`).
-  - **Captain portraits:** `tools/make_captain.py`, which needs Blender's Python too.
-  - **Pip, Clause and the moving crew:** the `make_` scripts in `tools/crew/`. `make_captain_model.py` makes the captain's moving model, and `crew_kit.py` and `crew_bake.py` hold the shared tools. After drawing a portrait of Pip or Clause again, run `tools/crew/slim.py` on it, because the game loads the `.webp` files.
-  - **Ship and rooms:** one script for each room in `tools/ship/`, plus `hull.py`. The top of `kit.py` explains how to run them.
-  - **Command for both folders:** `uv run --no-project --python 3.11 --with bpy==5.0.1 --with numpy --with scipy --with pillow python tools/ship/bridge.py`. Add `draft out=<folder>` to a room for a quick rough picture.
-  - **Watch the memory:** Drawing a character can take about 5 GB, so run one of these at a time. `tools/simulate.sh` starts up to 16 games at once and can fill 16 GB.
-  - **Buttons and panels:** `godot --headless --path . -s tools/make_theme.gd`.
+- **Remaking the looks and sounds:** See `tools/AGENTS.md`. It is only needed to change them, since the finished files are in the project.
 - **Old packing game:** It is kept only on the `archive/packing-game` branch.
-- **Layout:** Game code is in `game/`, plain rules in `game/rules/` and junk data in `game/junk/` (ADR 008, repository layout and rules split).
-  - **Crew and ship:** Moving characters are in `game/crew/` (ADR 023, moving crew characters) and the home screen is in `game/ship/` (ADR 024, the ship as home).
-  - **Who says what:** `game/rules/story.gd` holds the chats on the ship, and `game/rules/crew_lines.gd` the short lines around a dump.
-  - **Graphics levels:** `game/graphics.gd` holds everything that differs between Low, Medium and High (ADR 026, graphics levels). High is the full look.
 - **Third-party code:** Do not edit `addons/gut`.
+
+## Where Things Are
+
+- **Rule of thumb:** Everything for one feature sits together, so a scene, its script, shaders and pictures share a folder. Plain rules stay apart from nodes (ADR 008, repository layout and rules split).
+
+| Folder | What it holds |
+| :--- | :--- |
+| `game/` | The pile screen (`game.tscn`), the things in a pile, and two files the whole app uses: `settings.gd` (saved choices and stars) and `graphics.gd` (everything that differs between Low, Medium and High, ADR 026, graphics levels) |
+| `game/rules/` | Plain logic and words with no nodes: groups, pulls, stars, the dumps, `story.gd` (chats on the ship) and `crew_lines.gd` (short lines around a dump) |
+| `game/junk/` | One `.tres` file for each kind of junk. Every one in the folder joins the game |
+| `game/ship/` | The home screen and its rooms (ADR 024, the ship as home) |
+| `game/title/` | The first screen |
+| `game/crew/` | The moving characters (ADR 023, moving crew characters) |
+| `game/heroes/` | Models and paints of the core, golden toilet and rescue pod |
+| `game/world/` | What stands behind and around the pile: sky, hold and hatch |
+| `game/fx/` | Blasts, dust and other effects. `game/effects.gd` decides when they play |
+| `game/ui/` | Buttons, panels, bubbles, the results card, and `curtain.gd`, which swaps scenes |
+| `game/audio/` | Sound and music, all played through `sound.gd` |
+| `tests/` | Document checks in Python, with the game's own tests in `tests/game/` |
+| `tools/` | Scripts that make the art, sound and music, plus `windows.sh` and `simulate.sh` |
+
+## Writing Code
+
+- **Types:** Give every variable and function a type. An untyped one is an error in this project.
+- **Shared code:** Look for something to reuse before writing a helper. Share code once two places need the same thing, and not before.
+- **No autoloads:** Shared things are classes with static functions, such as `Settings` and `Sound`.
+- **Size:** Take a second look at any script over 200 lines. Split it if it does more than one job, and leave it whole if it does one job well.
+- **Moving a file:** Use `git mv` and take its `.uid` or `.import` file along. Then search for the old path in `.gd`, `.tscn`, `.tres` and `.md` files, `project.godot` and `export_presets.cfg`.
+  - **Folders named in code:** `curtain.gd` lists folders to load early in `_ALSO`, and does not look inside their subfolders. If a move leaves one out, nothing breaks, but the game stutters.
+- **Tests:** Add or change tests along with the code. Each file in `tests/game/` is named after what it tests.
 
 ## Backlog (Local-Only)
 

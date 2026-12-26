@@ -82,8 +82,7 @@ func implosion_started(kind: String, size: int, chain: int) -> void:
 func implosion_finished(biggest: int, chain: int) -> void:
 	var force: float = minf(0.4 + 0.08 * biggest + 0.15 * chain, 1.6)
 	_shake(0.1 * force)
-	if Settings.shake_on:
-		_camera.kick(1.3 * force)
+	_kick(1.3 * force)
 	_buzz(int(minf(60.0 + 110.0 * force, 260.0)))
 	Sound.collapse(_kind, biggest, chain)
 
@@ -136,8 +135,7 @@ func toilet_flushed(at: Vector3) -> void:
 
 
 func core_dropped(at: Vector3) -> void:
-	if Settings.shake_on:
-		_camera.kick(2.0)
+	_kick(2.0)
 	_shake(0.12)
 	_buzz(200)
 	_take_blast(Vector3(at.x, 0.1, at.z)).burst(_CORE_COLOUR, 1.0, &"star", _STARS.merged({
@@ -185,8 +183,7 @@ func _gather(at: Vector3, kind: String, colour: Color, size: int) -> void:
 func _on_released(made: FxBlast) -> void:
 	var force: float = FxBlast.force_of(made.size, _chain)
 	_shake(0.07 + 0.16 * force)
-	if Settings.shake_on:
-		_camera.kick(-0.7 - 1.2 * force)
+	_kick(-0.7 - 1.2 * force)
 	if made.size >= Game.BIG_GROUP:
 		_smear(made.global_position, 0.012 + 0.02 * force)
 	if made.size >= _STUNNING:
@@ -196,6 +193,11 @@ func _on_released(made: FxBlast) -> void:
 func _smear(at: Vector3, amount: float) -> void:
 	if Settings.shake_on:
 		_lens.smear(at, amount)
+
+
+func _kick(amount: float) -> void:
+	if Settings.shake_on:
+		_camera.kick(amount)
 
 
 func _shake(amount: float) -> void:

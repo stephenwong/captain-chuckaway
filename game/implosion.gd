@@ -39,11 +39,6 @@ func start(groups: Array[Array]) -> void:
 			gathering.emit(Pull.middle(_places(bodies)), type.name.to_lower(), type.colour, bodies.size())
 
 
-## Stops a collapse that has not happened yet.
-func cancel() -> void:
-	_groups.clear()
-
-
 func _collapse() -> void:
 	var biggest: int = 0
 	for group: Array in _groups:

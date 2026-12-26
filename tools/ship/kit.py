@@ -423,18 +423,3 @@ def run(name, build, lights=True, finish=None, levels='0,1,2'):
         for n in opt.get('levels', levels).split(','):
             doll_house(folder, os.path.join(folder, 'ship_%s.png' % n), int(n))
     return s
-
-
-if __name__ == '__main__':      # a quick corner of the bridge, to prove the camera, lamps and parts
-    def corner(s):
-        s.shell('#2c62c9', '#7d4426', side='#2553ad')
-        s.tiles('back', 5, 2, ['#3672dc', '#2f69d0'], gap=.03, r=.02, lo=.06, hi=.86); s.tiles('floor', 9, 3, ['#a4602f', '#955429', '#b06a36'], r=.008, m='wood', brick=True)
-        for i in range(6):
-            s.screw((s.L + .06 + i * (s.w - .12) / 5, DEEP - .03, 5.35), .03)
-        s.screen(.9, .5, wall(-.75, 5.9)); s.label('ON COURSE', .13, '#fff6dc', wall(-.75, 5.9, DEEP - .06)); s.alarm(wall(1.5, 6.2)); s.hanging_lamp(-.3, .7, 6.35)
-        s.pipe([(-1.7, 1.45, 4.6), (-1.7, 1.45, 6.0), (-1.45, 1.45, 6.0), (-1.45, 1.45, 6.9)], .06, '#e8372c')
-        s.box((-1.1, 1.1, 5.0), (.9, .6, .8), '#e8372c', r=.08); s.box((-1.1, 1.1, 5.42), (1.0, .7, .07), '#f2c14e', 'brass')
-        for i, c in enumerate(('#ff4b3a', '#ffd23f', '#46e08a')):
-            s.egg((-1.35 + i * .25, .95, 5.47), .06, c, s.glow((0, .1, 1.1)))
-        s.in_front(s.box((1.4, .1, 4.85), (.6, .2, .5), '#8a4fd0', r=.06))
-    run('bridge', corner)
