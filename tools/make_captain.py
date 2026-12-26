@@ -1,7 +1,7 @@
 """Draws the portraits of Captain Chuckaway in game/ui/captain. He is sculpted here and lit in Blender.
 
 It needs a Python with Blender (bpy), numpy, scipy and Pillow. A graphics card makes it quicker.
-Run it once for each mood: python tools/make_captain.py proud (or smug, or sheepish)
+Run it once for each mood: tools/blender.sh tools/make_captain.py proud (or smug, or sheepish)
 More settings, in order: size, samples, file to save, and how fine the sculpt is.
 """
 import sys, os, math, numpy as np
@@ -347,8 +347,7 @@ def build(mood,size,samples,out,h):
     w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; nt=w.node_tree; bg=nt.nodes['Background']; tc=nt.nodes.new('ShaderNodeTexCoord'); sepx=nt.nodes.new('ShaderNodeSeparateXYZ'); mr=nt.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value=-1; rp=nt.nodes.new('ShaderNodeValToRGB')
     rp.color_ramp.elements[0].color=(.10,.04,.08,1); rp.color_ramp.elements[1].color=(.75,.85,1,1); e=rp.color_ramp.elements.new(.5); e.color=(.26,.24,.42,1); nt.links.new(tc.outputs['Generated'],sepx.inputs[0]); nt.links.new(sepx.outputs[2],mr.inputs[0]); nt.links.new(mr.outputs[0],rp.inputs[0]); nt.links.new(rp.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=.55
     cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); sc.camera=co; co.location=(0,-14.6,.10); co.rotation_euler=(math.pi/2,0,0); cam.lens=36*14/4.64; cam.clip_end=100
-    p=bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type='CUDA'; p.get_devices()
-    for dv in p.devices: dv.use=dv.type=='CUDA'
+    sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'crew')); from crew_kit import gpu; gpu()
     sc.render.engine='CYCLES'; sc.cycles.device='GPU'; sc.cycles.samples=samples; sc.cycles.use_denoising=True; sc.render.resolution_x=sc.render.resolution_y=size; sc.render.film_transparent=True; sc.view_settings.view_transform='Standard'; sc.cycles.sample_clamp_indirect=6
     raw=out[:-4]+'_raw.png'; sc.render.filepath=raw; sc.render.image_settings.color_mode='RGBA'; sc.render.image_settings.color_depth='8'; bpy.ops.render.render(write_still=True); finish(raw,out); os.remove(raw)
 

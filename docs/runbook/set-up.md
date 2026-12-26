@@ -27,8 +27,9 @@ flowchart LR
 | Run the quick checks | | [`uv`](https://docs.astral.sh/uv/), Python 3, Git, `curl` and `unzip` |
 | Build the phone app | Java 17, Android tools, export templates and a debug key | |
 | Install on a phone | `adb`, which comes with the Android tools | |
-| Remake art and sound | | [`uv`](https://docs.astral.sh/uv/) |
-| Remake junk models or buttons, or check the balance | | Godot 4.8 for Linux, on the PATH as `godot` |
+| Remake sounds and music | | [`uv`](https://docs.astral.sh/uv/) |
+| Remake art with Blender | [`uv`](https://docs.astral.sh/uv/), on the PATH | |
+| Remake junk models or buttons, or check the balance | | Godot 4.8 for Linux, on the PATH as `godot`. Junk also needs `uv` |
 
 ## Steps
 

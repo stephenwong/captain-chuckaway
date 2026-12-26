@@ -34,6 +34,7 @@ This directory records the significant architectural, technical, and operational
 | [026-graphics-levels.md](026-graphics-levels.md) | Graphics Levels | Accepted | 2026-12-26 |
 | [027-folders-by-feature.md](027-folders-by-feature.md) | Folders by Feature | Accepted | 2026-12-26 |
 | [028-quick-checks-with-ruff-and-a-gdscript-linter.md](028-quick-checks-with-ruff-and-a-gdscript-linter.md) | Quick Checks with Ruff and a GDScript Linter | Accepted | 2026-12-26 |
+| [029-blender-on-windows.md](029-blender-on-windows.md) | Blender on Windows | Accepted | 2026-12-26 |
 
 Start new records from [000-template.md](000-template.md).
 

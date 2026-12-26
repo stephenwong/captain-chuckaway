@@ -15,7 +15,7 @@ Every job that comes up while working on Captain Chuckaway, step by step.
 | 📱 Put it on a phone | | [Phone](phone.md) |
 | ⏱️ Check the speed on a phone | | [Phone](phone.md#check-the-speed) |
 | ✏️ Change something and commit it | | [Make a change](make-a-change.md) |
-| 🎨 Remake art, sound or music | | [Art and sound](art-and-sound.md) |
+| 🎨 Remake art, sound or music | `tools/blender.sh <script.py>` for art | [Art and sound](art-and-sound.md) |
 | 🆘 Fix something that broke | | [When things go wrong](when-things-go-wrong.md) |
 
 ## Which Godot?
@@ -32,6 +32,6 @@ These pages use `tools/windows.sh`. [Play and test](play-and-test.md#on-any-othe
 
 | Rule | Why |
 | :--- | :--- |
-| 🐢 **One heavy job at a time** | Tests, builds and Blender can fill the memory and freeze the computer. |
+| 🐢 **One heavy job at a time** | Blender and `tools/simulate.sh` can fill the memory and freeze the computer. `tools/windows.sh` uses little, so it can run beside one of them. |
 | 🚫 **Never edit `C:\code\captain-chuckaway`** | It is only a copy. The next run overwrites it. |
 | 💾 **Back up the save before touching a phone app** | A lost save cannot be brought back. |

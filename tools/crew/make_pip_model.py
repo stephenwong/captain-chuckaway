@@ -1,7 +1,7 @@
 """Builds Pip's moving model, game/crew/pip.glb: a detailed sculpt, a light copy, bones and moves.
 
 It needs Blender's Python package. Run it from the project's folder with:
-    uv run --no-project --python 3.11 --with bpy==5.0.1 --with numpy --with scipy --with pillow python tools/crew/make_pip_model.py
+    tools/blender.sh tools/crew/make_pip_model.py
 Add "draft" for a quick rough one. out=<file.glb> saves it elsewhere, and sheet=<file.png> also draws every pose.
 Her head, hair, goggles, tools, mug and the hand that holds it are the very ones of the portraits in make_pip.py. Her legs,
 boots, arms and other hand are new. Lengths are in the sculpt's own units, where her head is about 1 across from the middle.

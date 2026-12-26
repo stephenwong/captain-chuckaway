@@ -1,7 +1,7 @@
 """Builds Captain Chuckaway's moving model, game/crew/captain.glb: a detailed sculpt, a light copy, bones and moves.
 
 It needs Blender's Python package. Run it from the project's folder with:
-    uv run --no-project --python 3.11 --with bpy==5.0.1 --with numpy --with scipy --with pillow python tools/crew/make_captain_model.py
+    tools/blender.sh tools/crew/make_captain_model.py
 Add "draft" for a quick rough one. out=<file.glb> saves it elsewhere, and sheet=<file.png> also draws every pose.
 His head, cap and coat are the shapes of his portrait in tools/make_captain.py, facing forwards.
 """

@@ -1,7 +1,6 @@
 """Sculpts Pip, the ship's engineer, and draws her portraits for game/ui/pip, framed like the captain's.
 
-    uv run --no-project --python 3.11 --with bpy==5.0.1 --with numpy --with scipy --with pillow \
-        python tools/crew/make_pip.py <folder> [moods, such as tired,amused] [size] [samples] [fineness] [face]
+    tools/blender.sh tools/crew/make_pip.py <folder> [moods, such as tired,amused] [size] [samples] [fineness] [face]
 
 Fineness is the gap between sculpting points: .024 is a quick look, .0105 the finished picture.
 Add the word face to leave out the body and mug. BASE is how she looks, and MOODS holds what each mood changes.

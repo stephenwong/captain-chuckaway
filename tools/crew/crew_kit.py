@@ -1,7 +1,7 @@
 """Shared tools for sculpting, lighting and drawing the crew. The parts come from tools/make_captain.py.
 
 It needs Blender's Python package. Import it from another script in this folder, and run that script with:
-    uv run --no-project --python 3.11 --with bpy==5.0.1 --with numpy --with scipy --with pillow python tools/crew/<script>.py
+    tools/blender.sh tools/crew/<script>.py
 
     import crew_kit as K
     s = K.Scene(draft=True)                          # quick and rough; leave draft out for the real thing
@@ -374,9 +374,14 @@ class Scene:
 
 
 def gpu():
-    p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'CUDA'; p.get_devices()
-    for d in p.devices:
-        d.use = d.type == 'CUDA'
+    """draws on the graphics card, in its quicker OptiX mode if it has one. In WSL it does not"""
+    p = bpy.context.preferences.addons['cycles'].preferences
+    for kind in ('OPTIX', 'CUDA'):
+        p.compute_device_type = kind; p.get_devices()
+        for d in p.devices:
+            d.use = d.type == kind
+        if any(d.use for d in p.devices):
+            return
 
 
 def grade(im):

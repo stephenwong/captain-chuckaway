@@ -1,7 +1,7 @@
 """Builds Clause's moving model, game/crew/clause.glb: a detailed sculpt, a light copy, bones and moves.
 
 It needs Blender's Python package. Run it from the project's folder with:
-    uv run --no-project --python 3.11 --with bpy==5.0.1 --with numpy --with scipy --with pillow python tools/crew/make_clause_model.py
+    tools/blender.sh tools/crew/make_clause_model.py
 Add "draft" for a quick rough one. out=<file.glb> saves it elsewhere, and sheet=<file.png> also draws every pose.
 coarse=1.2 makes a coarser sculpt than the usual 1.04, for when 5.5 GB of memory is not enough.
 The head, waistcoat, hands and clipboard are the very ones of the portraits in make_clause.py. The legs and feet are new.
@@ -522,7 +522,8 @@ def glow_only():
 
 def main():
     fine(.0160); head(); gc.collect(); print('head', flush=True); fine(.0137); body(); gc.collect(); print('body', flush=True); fine(.0205); trousers(); fine(.019); feet(); fine(.017); arms(); gc.collect(); print(f'{len(s.objects)} objects, {sum(B.triangles(o) for o in s.objects)} triangles, light {sum(B.triangles(p.low) for p in parts)}', flush=True)
-    ctypes.CDLL(None).malloc_trim(0)        # hands back the memory that the sculpting used
+    if sys.platform == 'linux':
+        ctypes.CDLL(None).malloc_trim(0)        # hands back the memory that the sculpting used
     top = max((p.low.matrix_world @ v.co).z for p in parts for v in p.low.data.vertices); B.unwrap(parts); size = int(SET.get('size', 1024 if DRAFT else 2048)); B.bake(s, parts, size, contact=not DRAFT, over=1 if DRAFT else 2, crease=.30, vivid=1.12, painted=0 if DRAFT else PAINTED, raw=SET.get('raw')); glow_only()
     rig = B.rig(parts, bones(), FLOOR, TALL / (top - FLOOR)); moves(rig); s.objects = [rig.children[0]]
     if 'sheet' in SET:

@@ -1,18 +1,20 @@
 """Builds logo.glb, the puffy 3D letters of the title and the snow that rests on them.
 
-Run from the project folder with a Python that has Blender as a module:
-    python tools/make_logo.py
+Run it from the project folder:
+    tools/blender.sh tools/make_logo.py
 """
 
 import math
+import os
 import random
 
 import bpy
 from mathutils import Vector
 from mathutils.geometry import interpolate_bezier
 
-FONT = "game/fonts/lilita-one.ttf"
-OUT = "game/title/logo.glb"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FONT = os.path.join(ROOT, "game/fonts/lilita-one.ttf")
+OUT = os.path.join(ROOT, "game/title/logo.glb")
 # Taller than the font draws them, so the long second word still fills a phone screen.
 STRETCH = 1.62
 SPACING = 0.026

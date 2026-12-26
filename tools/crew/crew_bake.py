@@ -1,7 +1,7 @@
 """Turns a detailed crew_kit sculpt into a light moving model: one .glb with bones and named moves, and its textures beside it.
 
 It needs Blender's Python package. Import it from another script in this folder, and run that script with:
-    uv run --no-project --python 3.11 --with bpy==5.0.1 --with numpy --with scipy --with pillow python tools/crew/<script>.py
+    tools/blender.sh tools/crew/<script>.py
 
     s = K.Scene(); ...                               # sculpt as usual; note which objects belong to which part
     parts = [B.Part('head', low, [skin, nose], 'head'), B.Part('lid', lid_low, [lid], 'lid', size=2)]

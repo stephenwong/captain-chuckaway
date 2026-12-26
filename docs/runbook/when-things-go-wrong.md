@@ -28,6 +28,7 @@
 | :--- | :--- | :--- |
 | The computer slows down or freezes | Too many heavy jobs at once | Stop one, and check the memory below |
 | A job ends with `Killed`, `137` or `143` | It was stopped, often because memory ran out | Close other programs and run it again by itself |
+| `tools/blender.sh` says `Only … is free`, `Stopped, because it used …` or `MemoryError` | Windows is short of memory, or the script asked for too much | Close other programs. For `MemoryError`, try a draft or a coarser sculpt |
 
 See how much is free in WSL:
 
@@ -41,7 +42,13 @@ See how many MB are free in Windows:
 powershell.exe -NoProfile -Command "[int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1024)"
 ```
 
-Have about 8 GB free in WSL and 2.5 GB in Windows before a heavy job.
+WSL and Windows share the same memory, so what one uses is gone for the other.
+
+| Before you run | Have this much free |
+| :--- | :--- |
+| `tools/blender.sh` | About 6 GB in Windows |
+| `tools/simulate.sh` | Up to 16 GB in WSL. See [Check the balance](play-and-test.md#check-the-balance) |
+| `tools/windows.sh` | About 2.5 GB in Windows |
 
 ## Phone
 

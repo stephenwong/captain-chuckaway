@@ -18,7 +18,7 @@ Needs Godot 4.8 on the PATH as `godot`, and Python 3.
 - **Quick checks:** `tools/check.sh` looks for mistakes in the Python and GDScript files, then checks the documents. It takes about a second, so run it before the game tests (ADR 028, quick checks). It never changes a file, and neither tool may be used to reformat the code.
 - **Document checks alone:** `python3 -m unittest discover -s tests`
 - **Simulated games:** `tools/simulate.sh` plays 160 practice piles for each kind of simulated player, to check balance.
-- **Remaking the looks and sounds:** See `tools/AGENTS.md`. It is only needed to change them, since the finished files are in the project.
+- **Remaking the looks and sounds:** See `tools/AGENTS.md`. `tools/blender.sh <script.py>` runs the art scripts in Blender on Windows (ADR 029, Blender on Windows). It is only needed to change them, since the finished files are in the project.
 - **Old packing game:** It is kept only on the `archive/packing-game` branch.
 - **Third-party code:** Do not edit `addons/gut`.
 
@@ -44,7 +44,7 @@ Needs Godot 4.8 on the PATH as `godot`, and Python 3.
 | `game/audio/` | Sound and music, all played through `sound.gd` |
 | `docs/` | `runbook/` for how to do each job, `adr/` for why things are the way they are, and `images/` for the README. Godot skips this folder |
 | `tests/` | Document checks in Python, with the game's own tests in `tests/game/` |
-| `tools/` | Scripts that make the art, sound and music, plus `windows.sh`, `check.sh` and `simulate.sh` |
+| `tools/` | Scripts that make the art, sound and music, plus `windows.sh`, `blender.sh`, `check.sh` and `simulate.sh` |
 
 ## Writing Code
 

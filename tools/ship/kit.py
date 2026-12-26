@@ -10,9 +10,8 @@ It builds on tools/crew/crew_kit.py, so the ship is made of the same stuff as th
 
     K.run('bridge', build)
 
-Run it with Blender's Python:
-    uv run --no-project --python 3.11 --with bpy==5.0.1 --with numpy --with scipy --with pillow python \
-        tools/ship/bridge.py draft out=/some/folder     (half size, few samples)
+Run it from the project's folder:
+    tools/blender.sh tools/ship/bridge.py draft out=/some/folder     (half size, few samples)
     the same without 'draft' and 'out=' saves the real pictures into game/ship/pictures.
     levels=0,2 draws only those levels.
 

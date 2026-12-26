@@ -85,6 +85,8 @@ The quick checks already include this. By itself it needs only Python and Git, s
 
 > [!CAUTION]
 > It starts 16 games at once in WSL and can fill 16 GB of memory. Close everything else first, and do not run it on a computer with less.
+>
+> WSL may be set to use less than that. Look for `memory=` in `.wslconfig` in your Windows user folder. The owner's computer is set to 12 GB, so raise it to 16 GB and restart WSL before running this.
 
 ## On Any Other Computer
 

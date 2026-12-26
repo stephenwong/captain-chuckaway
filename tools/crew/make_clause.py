@@ -1,6 +1,6 @@
 """Sculpts the finished portraits of Clause, the insurance robot, to sit beside the captain's.
 
-    uv run --no-project --python 3.11 --with bpy==5.0.1 --with numpy --with scipy --with pillow python tools/crew/make_clause.py all out_folder/ [draft|good|full]
+    tools/blender.sh tools/crew/make_clause.py all out_folder/ [draft|good|full]
 
 Give one mood (blank, suspicious or delighted), some joined with commas, or all. MOODS holds what changes with each mood:
 the face on the screen, the way the head leans, the aerial and what the hands do. clause() builds the rest from shared parts.
