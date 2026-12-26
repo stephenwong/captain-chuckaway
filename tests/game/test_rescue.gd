@@ -71,6 +71,24 @@ func test_only_a_low_core_can_be_rescued() -> void:
 	assert_false(Rescue.is_low(Vector3(0, 3, 0)))
 
 
+func test_a_rescue_is_due_after_two_stuck_turns_and_gives_up_after_three_tries() -> void:
+	var rescue := Rescue.new()
+	var useless: Array = [_block(Vector3(1.8, 0.9, 0))]
+	assert_false(rescue.is_due(CORE, useless))
+	assert_false(rescue.is_due(CORE, [_block(Vector3(0, 0.5, 0))]), "a group that helps starts the count again")
+	assert_false(rescue.is_due(CORE, useless))
+	assert_true(rescue.is_due(CORE, useless))
+	for number: int in Rescue.MAX_TRIES - 1:
+		rescue.made()
+		assert_true(rescue.is_due(CORE, useless), "a rescue that made no match is tried again at once")
+	rescue.made()
+	assert_true(rescue.is_unseen)
+	assert_false(rescue.is_due(CORE, useless), "the player has to do something first")
+	rescue.tapped()
+	assert_eq([rescue.tries, rescue.is_unseen], [0, false])
+
+
+
 ## Three pieces around a middle.
 func _block(middle: Vector3) -> Array[Vector3]:
 	return [middle, middle + Vector3(0, 0, 0.4), middle - Vector3(0, 0, 0.4)]

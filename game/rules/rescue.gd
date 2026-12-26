@@ -1,6 +1,6 @@
 class_name Rescue
 extends RefCounted
-## Finds a match to give the player when no group can move a low core to the hatch.
+## Finds a match to give the player when no group can move a low core to the hatch, and counts when one is due.
 
 ## A core stuck for this many turns in a row gets a rescue.
 const STUCK_TURNS: int = 2
@@ -14,6 +14,35 @@ const _OVER_HATCH: float = 0.9
 const _CENTRED: float = 0.3
 ## The weakest pull towards the hatch that counts as help, in metres per second.
 const _MIN_PULL: float = 1.0
+
+## Rescues tried since the last tap.
+var tries: int = 0
+## True from a rescue until the player has been shown the match it made.
+var is_unseen: bool = false
+## Turns in a row that began with a low core and no group that could help it.
+var _stuck_turns: int = 0
+
+
+## The player used a tap, so the next rescue starts afresh.
+func tapped() -> void:
+	tries = 0
+	is_unseen = false
+
+
+## Call this as each turn begins. Returns true once the core has been stuck for long enough.
+func is_due(core: Vector3, groups: Array) -> bool:
+	if not is_low(core) or groups.any(func(group: Array[Vector3]) -> bool: return helps(core, group)):
+		_stuck_turns = 0
+		return false
+	_stuck_turns += 1
+	return _stuck_turns >= STUCK_TURNS
+
+
+## Some pieces were changed. If that makes no useful match, the next one is due as soon as the pile settles.
+func made() -> void:
+	tries += 1
+	is_unseen = true
+	_stuck_turns = STUCK_TURNS - 1 if tries < MAX_TRIES else 0
 
 
 static func is_low(core: Vector3) -> bool:

@@ -45,14 +45,14 @@ func test_pressing_a_group_points_an_arrow_the_way_the_core_is_pulled() -> void:
 	assert_false(arrow.visible)
 	var shown: int = 0
 	for group: Array in game.groups:
-		game._press(group)
+		game._finger.press(group)
 		var pull: Vector3 = Pull.on_core(game.pile.core.position, game.pile.places(group))
 		assert_eq(arrow.visible, not pull.is_zero_approx())
 		if arrow.visible:
 			shown += 1
 			assert_almost_eq(arrow.basis.y.normalized(), pull.normalized(), Vector3.ONE * 0.01)
 	assert_gt(shown, 0)
-	game._press([])
+	game._finger.press([])
 	assert_false(arrow.visible, "sliding away hides it")
 
 
@@ -125,7 +125,7 @@ func test_rescues_stop_after_three_tries() -> void:
 		game._settle()
 		await _wait_for_turn()
 	assert_eq(game.state, Game.State.READY)
-	assert_eq(game._rescues, Rescue.MAX_TRIES)
+	assert_eq(game._rescue.tries, Rescue.MAX_TRIES)
 	assert_eq((game.get_node("%BannerTitle") as Label).text, "", "a failed rescue promises nothing")
 
 
@@ -141,7 +141,7 @@ func test_a_rescued_match_flashes_until_a_tap() -> void:
 	game.pile.core.position = Vector3(0, 1.3, 0)
 	await wait_physics_frames(2)
 	game._find_groups()
-	game._is_rescuing = true
+	game._rescue.is_unseen = true
 	game._show_rescue()
 	var banner: Control = game.get_node("%Banner")
 	var flashing: Array = game.pile.pieces().filter(func(body: JunkBody) -> bool: return body._flash != null)
@@ -152,7 +152,7 @@ func test_a_rescued_match_flashes_until_a_tap() -> void:
 	assert_gt(body.model.scale.x, 1.05)
 	assert_eq(banner.modulate.a, 1.0)
 	var others: Array = game.groups.filter(func(group: Array) -> bool: return body.id not in group)
-	game._press(others[0])
+	game._finger.press(others[0])
 	assert_not_null(mesh.material_overlay, "pressing another group must not stop it")
 	assert_true(body._flash.is_valid())
 	game.tap(others[0])
@@ -594,15 +594,15 @@ func test_the_core_leaving_lets_the_turn_finish_then_wins() -> void:
 func test_a_core_rolling_out_between_taps_hides_the_arrow_and_offers_to_stay() -> void:
 	await _start_with_treasure()
 	for group: Array in game.groups:
-		game._press(group)
-		if game._arrow.visible:
+		game._finger.press(group)
+		if game._finger._arrow.visible:
 			break
-	assert_true(game._arrow.visible)
+	assert_true(game._finger._arrow.visible)
 	_drop_core()
 	await wait_physics_frames(3)
 	assert_eq(game.state, Game.State.SETTLING)
-	assert_false(game._arrow.visible)
-	assert_false(game._treasure_arrow.visible)
+	assert_false(game._finger._arrow.visible)
+	assert_false(game._finger._treasure_arrow.visible)
 	assert_false(_is_shown("%Leave"), "only once the pile has settled")
 	await _wait_for_turn()
 	assert_eq(game.state, Game.State.READY)
@@ -680,10 +680,10 @@ func test_the_toilet_is_pulled_sideways_twice_as_hard_and_its_arrow_agrees() -> 
 		var usual: Vector3 = Pull.on_core(toilet.position, places)
 		var pull: Vector3 = toilet.pull_from(places)
 		assert_almost_eq(pull, usual * Vector3(2, 1, 2), Vector3.ONE * 0.001)
-		game._press(group)
-		if game._treasure_arrow.visible:
+		game._finger.press(group)
+		if game._finger._treasure_arrow.visible:
 			shown += 1
-			assert_almost_eq(game._treasure_arrow.basis.y.normalized(), pull.normalized(), Vector3.ONE * 0.01)
+			assert_almost_eq(game._finger._treasure_arrow.basis.y.normalized(), pull.normalized(), Vector3.ONE * 0.01)
 	assert_gt(shown, 0)
 
 
@@ -774,10 +774,10 @@ func test_the_rest_of_the_pile_steps_back_while_a_group_is_held() -> void:
 	await _wait_for_turn()
 	var paint: ShaderMaterial = load("res://game/junk/look/toy.tres")
 	assert_eq(float(paint.get_shader_parameter(&"hush")), 0.0)
-	game._press(game.groups[0])
+	game._finger.press(game.groups[0])
 	await wait_seconds(0.3)
 	assert_almost_eq(float(paint.get_shader_parameter(&"hush")), 1.0, 0.001)
-	game._press([])
+	game._finger.press([])
 	await wait_seconds(0.4)
 	assert_almost_eq(float(paint.get_shader_parameter(&"hush")), 0.0, 0.001)
 

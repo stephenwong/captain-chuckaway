@@ -3,7 +3,6 @@ extends Node
 ## Every sound and all the music. Call the static functions from anywhere.
 
 const _SFX_FOLDER: String = "res://game/audio/sfx/"
-const _MUSIC_FOLDER: String = "res://game/audio/music/"
 
 ## How loud each sound is in the mix, in decibels. The files themselves are all equally loud,
 ## so this list is the place to change the balance.
@@ -24,12 +23,6 @@ const _LEVELS: Dictionary[StringName, float] = {
 	&"ui_tap": -8.0, &"ui_back": -8.0, &"whoosh": -12.0,
 }
 const _CORE_LAYERS: Array[StringName] = [&"core_low", &"core_middle", &"core_high"]
-const _MUSIC_LEVEL: float = -8.0
-## The menu has no booms to leave room for, so its tune may be louder.
-const _MENU_BOOST: float = 1.6
-const _CROSSFADE: float = 0.6
-const _PLAY_TRACKS: Array[StringName] = [&"play_1", &"play_2"]
-const _MENU_TRACKS: Array[StringName] = [&"menu", &"menu_festive"]
 
 const _MEDIUM: int = 6
 const _HUGE: int = 10
@@ -50,10 +43,6 @@ const _CORE_FORGOTTEN: float = 0.25
 static var _me: Sound
 
 var _sounds: Dictionary[StringName, Array] = {}
-## The tunes for winning and losing. Loading one as the results slide in would make them stutter.
-var _jingles: Dictionary[StringName, AudioStream] = {}
-var _jingle: AudioStreamPlayer
-var _jingle_fade: Tween
 var _last_version: Dictionary[StringName, int] = {}
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice: int = 0
@@ -72,13 +61,7 @@ var _core_wanted: float = 0.0
 var _core_now: float = 0.0
 var _core_age: float = 0.0
 
-## Two players, so that one track can fade into the next.
-var _decks: Array[AudioStreamPlayer] = []
-var _deck: int = 0
-var _deck_fades: Array[Tween] = [null, null]
-var _track: StringName = &""
-var _next_play_track: int = 0
-var _dip: Tween
+var _music := MusicPlayer.new()
 var _is_away: bool = false
 
 
@@ -87,12 +70,12 @@ static func play_music(track: StringName) -> void:
 	_do(func(me: Sound) -> void:
 		# Each scene starts by choosing its music, and nothing is being pressed yet.
 		me._release()
-		me._end_jingle()
-		me._change_track(track))
+		me._music.end_jingle()
+		me._music.change_track(track))
 
 
 static func stop_music(fade: float = 0.4) -> void:
-	_do(func(me: Sound) -> void: me._fade_out(fade))
+	_do(func(me: Sound) -> void: me._music.fade_out(fade))
 
 
 ## Call after changing Settings.music_on or Settings.sound_on.
@@ -117,7 +100,7 @@ static func refuse() -> void:
 static func swell(_kind: String, size: int, chain: int) -> void:
 	_do(func(me: Sound) -> void:
 		var how_big: StringName = size_name(size)
-		me._dip_music(_DIPS[how_big].x, _DIPS[how_big].y + 0.14, 0.8)
+		me._music.dip(_DIPS[how_big].x, _DIPS[how_big].y + 0.14, 0.8)
 		me._play("swell_" + how_big, 0.0, _deeper(chain)))
 
 
@@ -147,32 +130,32 @@ static func core_near(amount: float) -> void:
 
 static func core_dropped() -> void:
 	_do(func(me: Sound) -> void:
-		me._dip_music(-30.0, 1.5, 1.0)
+		me._music.dip(-30.0, 1.5, 1.0)
 		me._play(&"core_dropped"))
 
 
 ## The pile swirls away through the hatch. Call it 1.55 seconds before core_exploded.
 static func drain() -> void:
 	_do(func(me: Sound) -> void:
-		me._dip_music(-40.0, 2.0, 1.5)
+		me._music.dip(-40.0, 2.0, 1.5)
 		me._play(&"drain"))
 
 
 static func core_exploded() -> void:
 	_do(func(me: Sound) -> void:
-		me._dip_music(-40.0, 3.0, 1.5)
+		me._music.dip(-40.0, 3.0, 1.5)
 		me._play(&"core_exploded"))
 
 
 static func toilet_beamed() -> void:
 	_do(func(me: Sound) -> void:
-		me._dip_music(-18.0, 2.0, 1.0)
+		me._music.dip(-18.0, 2.0, 1.0)
 		me._play(&"toilet_beamed"))
 
 
 static func toilet_flushed() -> void:
 	_do(func(me: Sound) -> void:
-		me._dip_music(-18.0, 1.8, 1.0)
+		me._music.dip(-18.0, 1.8, 1.0)
 		me._play(&"toilet_flushed"))
 
 
@@ -236,21 +219,15 @@ func _init() -> void:
 func _ready() -> void:
 	for sound: StringName in _LEVELS:
 		_sounds[sound] = _load_versions(sound)
-	for jingle: StringName in [&"win", &"lose"]:
-		if _has_track(jingle):
-			_jingles[jingle] = load(_music_path(jingle))
 	for i: int in _VOICES:
 		_voices.append(_add_player(&"Sfx"))
 	for i: int in _LANDING_VOICES:
 		_landing_voices.append(_add_player(&"Sfx"))
-	for i: int in 2:
-		_decks.append(_add_player(&"Music"))
 	_ticks = _add_player(&"Sfx")
 	_hum = _add_loop(&"hum")
-	_jingle = _add_player(&"Sfx")
 	for sound: StringName in _CORE_LAYERS:
 		_core_loops.append(_add_loop(sound))
-	_set_music_level(0.0)
+	add_child(_music)
 	_apply()
 
 
@@ -268,17 +245,13 @@ func _notification(what: int) -> void:
 
 ## Swaps the menu tune at once when the festive switch changes. Settings calls this by name.
 func apply_festive() -> void:
-	if _track in _MENU_TRACKS:
-		_change_track(&"menu")
+	_music.swap_festive()
 
 
 func _apply() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Sfx"), not Settings.sound_on)
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"), not Settings.music_on)
-	for deck: AudioStreamPlayer in _decks:
-		deck.stream_paused = _is_away or not Settings.music_on
-	if not Settings.sound_on:
-		_lift_dip()
+	_music.apply(_is_away)
 
 
 ## A sound is one file, or several versions of itself that end in _1, _2 and so on.
@@ -428,111 +401,11 @@ func _follow_core(delta: float) -> void:
 			layer.stop()
 
 
-func _change_track(track: StringName) -> void:
-	if track == &"play":
-		if _track in _PLAY_TRACKS and not _has_gone_round():
-			return
-		track = _PLAY_TRACKS[_next_play_track]
-		_next_play_track = 1 - _next_play_track
-		if not _has_track(track):
-			track = _PLAY_TRACKS[_next_play_track]
-	elif track == &"menu" and Settings.festive_on and _has_track(&"menu_festive"):
-		track = &"menu_festive"
-	if track == _track or not _has_track(track):
-		return
-	_fade_out(_CROSSFADE)
-	_track = track
-	_deck = 1 - _deck
-	var deck: AudioStreamPlayer = _decks[_deck]
-	var stream: AudioStreamOggVorbis = load(_music_path(track))
-	stream.loop = true
-	deck.stream = stream
-	deck.volume_linear = 0.0
-	deck.play()
-	deck.stream_paused = _is_away or not Settings.music_on
-	_fade_deck(_deck, _MENU_BOOST if track in _MENU_TRACKS else 1.0, _CROSSFADE)
-
-
-func _music_path(track: StringName) -> String:
-	return _MUSIC_FOLDER + track + ".ogg"
-
-
-func _has_track(track: StringName) -> bool:
-	return ResourceLoader.exists(_music_path(track))
-
-
-## True once the track has played right through, so the next pile may have the other one.
-func _has_gone_round() -> bool:
-	return _decks[_deck].get_stream_playback().get_loop_count() > 0
-
-
-func _fade_out(fade: float) -> void:
-	_track = &""
-	_fade_deck(_deck, 0.0, fade)
-
-
-func _fade_deck(index: int, volume: float, time: float) -> void:
-	var deck: AudioStreamPlayer = _decks[index]
-	if _deck_fades[index] != null:
-		_deck_fades[index].kill()
-	_deck_fades[index] = _new_fade()
-	_deck_fades[index].tween_property(deck, "volume_linear", volume, time)
-	if volume == 0.0:
-		_deck_fades[index].tween_callback(deck.stop)
-
-
-## The music steps back for a big moment, waits, then returns.
-func _dip_music(depth: float, hold: float, back: float) -> void:
-	# With the sound switched off there is nothing to make room for.
-	if not Settings.sound_on:
-		return
-	if _dip != null:
-		_dip.kill()
-	_dip = _new_fade()
-	_dip.tween_method(_set_music_level, _music_level(), depth, 0.09)
-	_dip.tween_interval(hold)
-	_dip.tween_method(_set_music_level, depth, 0.0, back).set_trans(Tween.TRANS_SINE)
-
-
-## Ends a dip early, over the same time as a change of track.
-func _lift_dip() -> void:
-	if _dip != null:
-		_dip.kill()
-	_dip = _new_fade()
-	_dip.tween_method(_set_music_level, _music_level(), 0.0, _CROSSFADE)
-
-
-func _music_level() -> float:
-	return AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")) - _MUSIC_LEVEL
-
-
-func _set_music_level(dip: float) -> void:
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Music"), _MUSIC_LEVEL + dip)
-
-
 ## A tune from the music folder comes first. The home-made one is used if there is none.
 func _play_jingle(jingle: StringName) -> void:
-	if not _jingles.has(jingle):
-		_dip_music(-40.0, 2.0, 1.5)
+	if not _music.play_jingle(jingle, _LEVELS[jingle]):
+		_music.dip(-40.0, 2.0, 1.5)
 		_play(jingle)
-		return
-	var tune: AudioStream = _jingles[jingle]
-	_dip_music(-40.0, tune.get_length() - 0.4, 1.5)
-	if Settings.sound_on:
-		if _jingle_fade != null:
-			_jingle_fade.kill()
-		_jingle.stream = tune
-		_jingle.volume_db = _LEVELS[jingle]
-		_jingle.play()
-
-
-## The next scene has its own music, so the tune fades away and the music comes straight back.
-func _end_jingle() -> void:
-	if _jingle.playing:
-		_jingle_fade = _new_fade()
-		_jingle_fade.tween_property(_jingle, "volume_linear", 0.0, _CROSSFADE)
-		_jingle_fade.tween_callback(_jingle.stop)
-	_lift_dip()
 
 
 func _new_fade() -> Tween:

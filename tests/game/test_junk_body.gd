@@ -33,7 +33,7 @@ func test_only_a_piece_that_can_be_tapped_has_the_glowing_line() -> void:
 func test_each_kind_has_its_own_line_so_two_groups_never_share_one() -> void:
 	var codes: Dictionary[String, bool] = {}
 	for type: JunkType in JunkType.load_all():
-		codes[JunkBody._ready_paint(type).shader.code] = true
+		codes[JunkPaints.ready(type).shader.code] = true
 	assert_eq(codes.size(), JunkType.load_all().size())
 
 

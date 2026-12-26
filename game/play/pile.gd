@@ -35,11 +35,11 @@ var _dimming: Tween
 func _ready() -> void:
 	add_child(core)
 	# The paints outlive the scene, so a pile that was left while dim must not dim this one.
-	JunkBody.hush(0.0)
+	JunkPaints.hush(0.0)
 
 
 func _exit_tree() -> void:
-	JunkBody.hush(0.0)
+	JunkPaints.hush(0.0)
 
 
 ## Dims all the junk except the chosen group, as if a spotlight hit that group.
@@ -53,7 +53,7 @@ func dim(is_dim: bool) -> void:
 
 func _set_dim(amount: float) -> void:
 	_dim = amount
-	JunkBody.hush(amount)
+	JunkPaints.hush(amount)
 
 
 ## Drops in a random pile with the core buried in it. The same seed gives the same start.
@@ -133,6 +133,11 @@ func pieces() -> Array[JunkBody]:
 
 func pick(ids: Array) -> Array[JunkBody]:
 	return pieces().filter(func(body: JunkBody) -> bool: return body.id in ids)
+
+
+## The name of the junk in a group, such as "crate".
+func kind_of(group: Array) -> String:
+	return pick(group)[0].type.kind()
 
 
 func is_still() -> bool:

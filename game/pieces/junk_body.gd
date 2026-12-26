@@ -23,21 +23,6 @@ const _LOD_BIAS: float = 0.55
 const _CHOSEN_PAINT: Material = preload("res://game/junk/look/toy_chosen.tres")
 const _OUTLINE: Material = preload("res://game/junk/look/outline.tres")
 const _GHOST: Material = preload("res://game/junk/look/ghost.tres")
-const _PAINT: ShaderMaterial = preload("res://game/junk/look/toy.tres")
-## The paint and the glowing line of a piece that can be tapped. Each kind marks the screen with its
-## own number, so that one line goes round a whole group and between groups of two kinds.
-const _READY_CODE: Array[String] = [
-	"""shader_type spatial;
-stencil_mode write, %d;
-#include "res://game/junk/look/toy.gdshaderinc"
-""",
-	"""shader_type spatial;
-stencil_mode read, compare_not_equal, %d;
-#include "res://game/junk/look/ready_line.gdshaderinc"
-""",
-]
-## The first of those numbers. The group under the finger uses 1.
-const _FIRST_MARK: int = 2
 
 ## Set by the pile. The rules know each piece by this number.
 var id: int
@@ -50,8 +35,6 @@ var model := Node3D.new()
 ## Counts every piece made, so that neighbours of one kind get slightly different shades.
 static var _made: int = 0
 static var _is_warm: bool = false
-## The paint of a piece that can be tapped, for each kind.
-static var _ready_paints: Dictionary[JunkType, ShaderMaterial] = {}
 
 var _skin := MeshInstance3D.new()
 ## The look on screen. A new piece is bright until the pile first settles, so this starts unset.
@@ -95,43 +78,9 @@ static func create(new_type: JunkType) -> JunkBody:
 	return body
 
 
-## Dims all the junk except the group under the finger, from 0 (not at all) to 1.
-static func hush(amount: float) -> void:
-	_PAINT.set_shader_parameter(&"hush", amount)
-	for paint: ShaderMaterial in _ready_paints.values():
-		while paint != null:
-			paint.set_shader_parameter(&"hush", amount)
-			paint = paint.next_pass as ShaderMaterial
-
-
-static func _ready_paint(for_type: JunkType) -> ShaderMaterial:
-	if for_type not in _ready_paints:
-		var mark: int = _FIRST_MARK + _ready_paints.size()
-		var paint: ShaderMaterial = _painted(_READY_CODE[0] % mark)
-		var line: ShaderMaterial = _painted(_READY_CODE[1] % mark)
-		line.set_shader_parameter(&"tint", _tint(for_type, 0.45))
-		paint.next_pass = line
-		_ready_paints[for_type] = paint
-	return _ready_paints[for_type]
-
-
-static func _painted(code: String) -> ShaderMaterial:
-	var paint := ShaderMaterial.new()
-	paint.shader = Shader.new()
-	paint.shader.code = code
-	return paint
-
-
-## A bright version of the colour of a kind, mixed with white. All are about equally bright, so
-## that white things do not outshine the rest.
-static func _tint(of_type: JunkType, white: float) -> Color:
-	var bright: Color = Color.from_hsv(of_type.colour.h, of_type.colour.s, 1.0).lerp(Color.WHITE, white)
-	return bright * minf(1.0, 0.72 / bright.get_luminance())
-
-
 func _ready() -> void:
-	if type not in _ready_paints:
-		_warm_up([_ready_paint(type)])
+	if not JunkPaints.has_ready(type):
+		_warm_up([JunkPaints.ready(type)])
 	if not _is_warm:
 		_is_warm = true
 		_warm_up([_CHOSEN_PAINT, _OUTLINE, _GHOST])
@@ -240,7 +189,7 @@ func _show_outline(is_shown: bool) -> void:
 	if is_shown:
 		_skin.material_override = _CHOSEN_PAINT
 	else:
-		_skin.material_override = _ready_paint(type) if look == Look.READY and not is_gone else null
+		_skin.material_override = JunkPaints.ready(type) if look == Look.READY and not is_gone else null
 	if _outline == null:
 		if not is_shown:
 			return
@@ -249,7 +198,7 @@ func _show_outline(is_shown: bool) -> void:
 		# The halo draws this many times over, so it uses the same simple copy as the piece.
 		_outline.lod_bias = _LOD_BIAS
 		_outline.material_override = _OUTLINE
-		_outline.set_instance_shader_parameter(&"tint", _tint(type, 0.45))
+		_outline.set_instance_shader_parameter(&"tint", JunkPaints.tint(type, 0.45))
 		_outline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_skin.add_child(_outline)
 	elif _outline.visible == is_shown:

@@ -14,7 +14,7 @@ func test_the_snow_stays_off_when_the_saved_switch_is_off() -> void:
 	var title: Title = _open_title()
 	var snow: Array = title._logo._letters.map(func(letter: Node3D) -> bool: return letter.get_child(0).visible)
 	assert_false(snow.has(true), "no snow on the letters")
-	assert_null((title.get_node("%Backdrop") as Backdrop)._snow, "none in the sky")
+	assert_null((title.get_node("%Backdrop") as Backdrop)._scenery._snow, "none in the sky")
 	Settings.festive_on = true
 
 

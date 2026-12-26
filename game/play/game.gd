@@ -22,26 +22,22 @@ const _FILL_LIMIT: float = 4.0
 ## Kept when the scene restarts, so the same pile can be played again. 0 picks a new one.
 static var pile_seed: int = 0
 
-var state: State = State.FILLING
+var state: State = State.FILLING:
+	set(value):
+		state = value
+		_finger.is_open = value == State.READY
 var run := LevelRun.new(TAPS, 1, with_treasure)
 ## What got out, in order: "core" and "treasure".
 var left: Array[String] = []
 ## Groups that can be tapped, as lists of piece IDs.
 var groups: Array[Array] = []
 
-var _clusters: Array[Array] = []
-var _pressed: Array = []
 ## Pieces in groups that were there before the last implosion. They do not go off by themselves.
 var _waiting: Array[int] = []
 ## Why the latest chain step went off, in plain words.
 var _chain_reason: String = ""
 var _waited: float = 0.0
-## Turns in a row that began with a low core and no group that could help it.
-var _stuck_turns: int = 0
-## Rescues tried since the last tap.
-var _rescues: int = 0
-## True from a rescue until the player has been shown the match it made.
-var _is_rescuing: bool = false
+var _rescue := Rescue.new()
 ## True if the player tapped again after the core was safe.
 var _stayed: bool = false
 var _is_flushed: bool = false
@@ -54,8 +50,7 @@ var _speed := FrameTimes.new()
 @onready var hud: Hud = %Hud
 @onready var _hold: Hold = %Hold
 @onready var _backdrop: Backdrop = %Backdrop
-@onready var _arrow: PullArrow = %PullArrow
-@onready var _treasure_arrow: PullArrow = %TreasureArrow
+@onready var _finger: GroupPress = %GroupPress
 @onready var _implosion: Implosion = %Implosion
 @onready var _finale: Finale = %Finale
 
@@ -84,9 +79,7 @@ static func choose(index: int) -> void:
 func _ready() -> void:
 	if pile_seed == 0:
 		pile_seed = randi_range(1, 999999)
-	camera.touched.connect(_on_touched)
-	camera.dragged.connect(_press.bind([]))
-	camera.tapped.connect(_on_tapped)
+	_finger.chosen.connect(tap)
 	_implosion.blasted.connect(_on_blasted)
 	_implosion.finished.connect(_on_imploded)
 	_finale.finished.connect(_on_finale_finished)
@@ -143,8 +136,7 @@ func tap(group: Array) -> void:
 	_stayed = _stayed or run.won
 	hud.show_leave(false)
 	run.tap()
-	_rescues = 0
-	_is_rescuing = false
+	_rescue.tapped()
 	hud.show_taps(run.taps_left)
 	hud.hide_banner()
 	_implode([group])
@@ -152,9 +144,7 @@ func tap(group: Array) -> void:
 
 func _implode(chosen: Array[Array]) -> void:
 	state = State.IMPLODING
-	_pressed = []
-	_arrow.hide()
-	_treasure_arrow.hide()
+	_finger.clear()
 	_waiting.clear()
 	for group: Array in groups:
 		if group not in chosen:
@@ -163,7 +153,7 @@ func _implode(chosen: Array[Array]) -> void:
 		body.show_look(JunkBody.Look.DULL)
 	var biggest: Array = _biggest(chosen)
 	_biggest_group = maxi(_biggest_group, biggest.size())
-	effects.implosion_started(_kind_of(biggest), biggest.size(), run.chain)
+	effects.implosion_started(pile.kind_of(biggest), biggest.size(), run.chain)
 	_implosion.start(chosen)
 
 
@@ -196,12 +186,12 @@ func _resolve(fell_for: float) -> void:
 func _next_turn(fell_for: float) -> void:
 	match run.after_settling(not groups.is_empty(), not pile.balls_are_still(), fell_for):
 		LevelRun.Next.TAP:
-			if _rescue():
+			if _try_rescue():
 				return
 			_show_rescue()
 			state = State.READY
 			# A finger that came down while the pile was still moving counts from now.
-			_on_touched(camera.held_piece())
+			_finger.touch(camera.held_piece())
 			if run.won:
 				hud.show_leave(true)
 				if not _stayed:
@@ -252,7 +242,7 @@ func _on_left(ball: Core) -> void:
 		hud.show_saved("Core safe!")
 	if state == State.READY:
 		# It rolled out by itself between taps, so let the pile settle and check again.
-		_press([])
+		_finger.press([])
 		hud.show_leave(false)
 		_hold_all_back()
 		_settle()
@@ -261,7 +251,7 @@ func _on_left(ball: Core) -> void:
 ## Names the biggest of the new groups, such as "4 crates came together!".
 func _describe(fresh: Array[Array]) -> String:
 	var biggest: Array = _biggest(fresh)
-	return "%d %ss came together!" % [biggest.size(), _kind_of(biggest)]
+	return "%d %ss came together!" % [biggest.size(), pile.kind_of(biggest)]
 
 
 func _biggest(among: Array[Array]) -> Array:
@@ -270,11 +260,6 @@ func _biggest(among: Array[Array]) -> Array:
 		if group.size() > biggest.size():
 			biggest = group
 	return biggest
-
-
-## The name of the junk in a group, such as "crate".
-func _kind_of(group: Array) -> String:
-	return pile.pick(group)[0].type.kind()
 
 
 func _on_blasted(at: Vector3, colour: Color, size: int) -> void:
@@ -288,25 +273,15 @@ func _hold_all_back() -> void:
 
 
 ## Gives a free match over the hatch once a low core has been stuck for long enough.
-func _rescue() -> bool:
-	if run.won:
-		return false
+func _try_rescue() -> bool:
 	var core: Vector3 = pile.core.position
-	if not Rescue.is_low(core) or groups.any(func(group: Array) -> bool:
-			return Rescue.helps(core, pile.places(group))):
-		_stuck_turns = 0
-		return false
-	_stuck_turns += 1
-	if _stuck_turns < Rescue.STUCK_TURNS:
+	if run.won or not _rescue.is_due(core, groups.map(pile.places)):
 		return false
 	var changes: Dictionary[int, int] = Rescue.pick(core, pile.all_places(), pile.kinds(), pile.touching())
 	if changes.is_empty():
 		return false
-	_rescues += 1
-	# If this makes no useful match, try again as soon as the pile settles.
-	_stuck_turns = Rescue.STUCK_TURNS - 1 if _rescues < Rescue.MAX_TRIES else 0
+	_rescue.made()
 	pile.convert_pieces(changes)
-	_is_rescuing = true
 	# The match is for the player to tap, so nothing goes off by itself.
 	_hold_all_back()
 	_log("rescue")
@@ -316,9 +291,9 @@ func _rescue() -> bool:
 
 ## Points out the match a rescue made. Says nothing if it did not make one.
 func _show_rescue() -> void:
-	if not _is_rescuing:
+	if not _rescue.is_unseen:
 		return
-	_is_rescuing = false
+	_rescue.is_unseen = false
 	if run.won:
 		return
 	for group: Array in groups:
@@ -343,10 +318,9 @@ func _shake_pile() -> void:
 
 func _end() -> void:
 	# Only a group that is still ready can be let go of.
-	_press([])
+	_finger.press([])
 	state = State.OVER
-	_arrow.hide()
-	_treasure_arrow.hide()
+	_finger.clear()
 	hud.show_leave(false)
 	_log_speed("turn")
 	_speed = FrameTimes.new()
@@ -381,87 +355,9 @@ func _keep_stars() -> void:
 
 
 func _find_groups() -> void:
-	_clusters = Groups.find(pile.kinds(), pile.touching())
-	groups = Groups.tappable(_clusters)
-	_show_groups()
-
-
-func _show_groups() -> void:
-	var ready_ids: Array = []
-	for group: Array in groups:
-		ready_ids.append_array(group)
-	for body: JunkBody in pile.pieces():
-		if body.id in _pressed:
-			body.show_look(JunkBody.Look.CHOSEN)
-		elif body.id in ready_ids:
-			body.show_look(JunkBody.Look.READY)
-		else:
-			body.show_look(JunkBody.Look.DULL)
-
-
-func _on_touched(piece: JunkBody) -> void:
-	_press(_find_cluster(groups, piece))
-
-
-func _on_tapped(piece: JunkBody) -> void:
-	var chosen: Array = _pressed
-	_press([])
-	if state != State.READY:
-		return
-	if not chosen.is_empty():
-		tap(chosen)
-	elif camera.touched_ball() != null:
-		_explain_ball(camera.touched_ball())
-	else:
-		_explain(_find_cluster(_clusters, piece))
-
-
-## New players tap the shiny things first, so tell them what to do instead.
-func _explain_ball(ball: Core) -> void:
-	Sound.refuse()
-	hud.show_message("Tap bright junk below it to pull it down" if ball == pile.core
-			else "Tap bright junk near the beam to pull it")
-
-
-func _press(group: Array) -> void:
-	if state == State.READY and group != _pressed:
-		_pressed = group
-		_show_groups()
-		pile.dim(not group.is_empty())
-		_point(_arrow, pile.core, group)
-		_point(_treasure_arrow, pile.treasure, group)
-		hud.show_group(group.size(), _kind_of(group) if group else "")
-		if group:
-			Sound.press(group.size())
-		else:
-			Sound.release()
-
-
-func _point(arrow: PullArrow, ball: Core, group: Array) -> void:
-	if ball == null or ball.has_left or group.is_empty():
-		arrow.hide()
-	else:
-		arrow.point(ball.position, ball.pull_from(pile.places(group)))
-
-
-## Shows why a dull piece cannot go off yet.
-func _explain(cluster: Array) -> void:
-	var more: int = Groups.missing(cluster)
-	if cluster.is_empty() or more == 0:
-		return
-	for body: JunkBody in pile.pick(cluster):
-		body.wobble()
-	Sound.refuse()
-	hud.show_message("Just %d %s%s. You need 3 touching!" % [
-		cluster.size(), _kind_of(cluster), "" if cluster.size() == 1 else "s"])
-
-
-func _find_cluster(among: Array[Array], piece: JunkBody) -> Array:
-	if piece != null:
-		for cluster: Array in among:
-			if piece.id in cluster:
-				return cluster
-	return []
+	var clusters: Array[Array] = Groups.find(pile.kinds(), pile.touching())
+	groups = Groups.tappable(clusters)
+	_finger.show_groups(groups, clusters)
 
 
 ## The next dump may be chosen already while the curtain closes, so nothing more is saved from then on.

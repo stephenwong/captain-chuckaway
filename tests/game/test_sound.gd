@@ -115,13 +115,13 @@ func test_asking_for_the_same_music_does_not_start_it_again() -> void:
 		return
 	Sound.play_music(&"play")
 	var player: Sound = _player()
-	var deck: int = player._deck
-	var track: StringName = player._track
+	var deck: int = player._music._deck
+	var track: StringName = player._music._track
 	await wait_seconds(0.2)
 	Sound.play_music(&"play")
-	assert_eq(player._deck, deck)
-	assert_eq(player._track, track)
-	assert_gt(player._decks[deck].get_playback_position(), 0.0)
+	assert_eq(player._music._deck, deck)
+	assert_eq(player._music._track, track)
+	assert_gt(player._music._decks[deck].get_playback_position(), 0.0)
 
 
 func test_the_menu_has_a_festive_tune() -> void:
@@ -129,13 +129,13 @@ func test_the_menu_has_a_festive_tune() -> void:
 		pending("The music has not been added yet")
 		return
 	Sound.play_music(&"menu")
-	assert_eq(_player()._track, &"menu_festive")
+	assert_eq(_player()._music._track, &"menu_festive")
 	Settings.festive_on = false
 	_player().apply_festive()
-	assert_eq(_player()._track, &"menu")
+	assert_eq(_player()._music._track, &"menu")
 	Sound.play_music(&"play")
 	_player().apply_festive()
-	assert_true(_player()._track in Sound._PLAY_TRACKS)
+	assert_true(_player()._music._track in MusicPlayer._PLAY_TRACKS)
 
 
 func _player() -> Sound:

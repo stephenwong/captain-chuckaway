@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://game/play/finale.gd" id="finale"]
 [ext_resource type="Script" path="res://game/ui/hud/hud.gd" id="hud"]
 [ext_resource type="Script" path="res://game/play/pull_arrow.gd" id="pull_arrow"]
+[ext_resource type="Script" path="res://game/play/group_press.gd" id="group_press"]
 [ext_resource type="Script" path="res://game/world/backdrop.gd" id="backdrop"]
 [ext_resource type="Script" path="res://game/ui/toy_button.gd" id="toy_button"]
 [ext_resource type="Theme" path="res://game/ui/theme/theme.tres" id="theme"]
@@ -84,6 +85,10 @@ script = ExtResource("implosion")
 [node name="Finale" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("finale")
+
+[node name="GroupPress" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("group_press")
 
 [node name="Hud" type="Control" parent="."]
 unique_name_in_owner = true

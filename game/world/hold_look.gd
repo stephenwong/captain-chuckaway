@@ -3,15 +3,7 @@ extends Node3D
 ## How the hold looks: metal floor, walls that turn to glass in front of you, and the lit hatch.
 ## Nothing here can be bumped into.
 
-const _METAL := Color("38427f")
-const _METAL_DARK := Color("262d5e")
-const _METAL_DEEP := Color("151938")
-const _LAMP := Color("9db4ff")
-const _CYAN := Color("4ff5e6")
-const _PANEL := Color("20264f")
-const _OUTER: float = 2.2
 const _CHUTE_TOP: float = -0.08
-const _CHUTE_END: float = -2.0
 const _BEAM_END: float = -9.0
 const _VEIL_TALL: float = 1.1
 ## How solid the low plates in front of the slopes stay when seen from the side, and from above.
@@ -124,102 +116,33 @@ func _set_solid(model: MeshInstance3D, amount: float) -> void:
 
 
 func _add_base() -> void:
-	_add_model(WorldParts.mesh("base", _build_base), _metal)
+	_add_model(WorldParts.mesh("base", HoldMeshes.base), _metal)
 	_add_ramps()
-
-
-func _build_base() -> Mesh:
-	var hull := HullMesh.new()
-	var corner: float = _OUTER - 0.98
-	var middle: float = _OUTER - corner / 2.0
-	for x: float in [-1.0, 1.0]:
-		for z: float in [-1.0, 1.0]:
-			hull.add_box(Vector3(corner - 0.03, 0.42, corner - 0.03), Vector3(x * middle, -0.23, z * middle), 0.09, _METAL)
-			hull.add_box(Vector3(0.5, 0.34, 0.5), Vector3(x * 1.84, -0.6, z * 1.84), 0.1, _METAL)
-		hull.add_box(Vector3(corner - 0.03, 0.42, 1.93), Vector3(x * middle, -0.23, 0), 0.09, _METAL)
-		hull.add_box(Vector3(1.93, 0.42, corner - 0.03), Vector3(0, -0.23, x * middle), 0.09, _METAL)
-		# Long lamps set in the outside of the floor.
-		hull.add_box(Vector3(0.03, 0.06, 1.5), Vector3(x * (_OUTER - 0.09), -0.6, 0), 0.02, _LAMP, 0.9)
-		hull.add_box(Vector3(1.5, 0.06, 0.03), Vector3(0, -0.6, x * (_OUTER - 0.09)), 0.02, _LAMP, 0.9)
-	# A slim rail along the top of the slopes, all the way round.
-	hull.add_frame(Hold.HALF_WIDTH + 0.01, 0.09, 0.09, Hold.SLOPE + 0.02, _METAL)
-	hull.add_frame(0.92, 1.2, 0.3, -0.24, _METAL_DEEP)
-	hull.add_frame(0.92, _OUTER - 1.0, 0.24, -0.6, _METAL_DARK)
-	return hull.commit()
 
 
 func _add_ramps() -> void:
 	var paint: ShaderMaterial = WorldParts.paint("ramp")
 	_glow_with(paint)
-	_add_model(WorldParts.mesh("ramps", _build_ramps), paint)
-
-
-func _build_ramps() -> Mesh:
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var slope := Vector2(Hold.HALF_WIDTH - Hold.HATCH_HALF, Hold.SLOPE)
-	for side: int in 4:
-		var turn := Basis(Vector3.UP, side * PI / 2.0)
-		tool.set_normal(turn * Vector3(0, slope.x, -slope.y).normalized())
-		for spot: Vector2 in [
-			Vector2(-1, 0), Vector2(1, 1), Vector2(-1, 1), Vector2(-1, 0), Vector2(1, 0), Vector2(1, 1)
-		]:
-			var out: float = Hold.HATCH_HALF + slope.x * spot.y
-			tool.set_uv(Vector2(spot.x * out, spot.y * slope.length()))
-			tool.add_vertex(turn * Vector3(spot.x * out, slope.y * spot.y, out))
-	return tool.commit()
+	_add_model(WorldParts.mesh("ramps", HoldMeshes.ramps), paint)
 
 
 ## One wall. Every wall is the same shape, built facing right and then turned into place.
 func _add_wall(side: int) -> void:
 	var turn := Basis(Vector3.UP, side * PI / 2.0)
-	var metal: MeshInstance3D = _add_model(WorldParts.mesh("wall", _build_wall), _fading)
+	var metal: MeshInstance3D = _add_model(WorldParts.mesh("wall", HoldMeshes.wall), _fading)
 	metal.basis = turn
-	var kick: MeshInstance3D = _add_model(WorldParts.mesh("kick", _build_kick), _fading)
+	var kick: MeshInstance3D = _add_model(WorldParts.mesh("kick", HoldMeshes.kick), _fading)
 	kick.basis = turn
-	var glass: MeshInstance3D = _add_model(_pane(Vector2(4.06, 6.1)), WorldParts.paint("glass"))
+	var glass: MeshInstance3D = _add_model(HoldMeshes.pane(Vector2(4.06, 6.1)), WorldParts.paint("glass"))
 	glass.transform = Transform3D(turn, turn * Vector3(2.03, 3.05, 0))
 	_walls.append({"facing": turn * Vector3.RIGHT, "metal": metal, "glass": glass, "kick": kick})
 
 
-func _build_wall() -> Mesh:
-	var hull := HullMesh.new()
-	hull.add_box(Vector3(0.05, 5.9, 4.1), Vector3(2.1, 3.0, 0), 0.02, _METAL_DEEP)
-	for column: int in 3:
-		var across: float = (column - 1) * 1.35
-		for row: int in 3:
-			hull.add_box(Vector3(0.08, 1.78, 1.25), Vector3(2.04, 1.32 + row * 1.86, across), 0.05, _PANEL)
-	for across: float in [-0.675, 0.675]:
-		hull.add_box(Vector3(0.03, 4.6, 0.035), Vector3(2.07, 3.2, across), 0.01, _LAMP, 0.55)
-	for across: float in [-1.35, 0.0, 1.35]:
-		hull.add_box(Vector3(0.09, 5.9, 0.3), Vector3(2.15, 3.0, across), 0.05, _METAL)
-	hull.add_box(Vector3(0.24, 0.24, 4.1), Vector3(2.12, 6.06, 0), 0.1, _METAL)
-	return hull.commit()
-
-
-## The low plate that closes off the space under the slope.
-func _build_kick() -> Mesh:
-	var hull := HullMesh.new()
-	hull.add_box(Vector3(0.04, Hold.SLOPE, 4.1), Vector3(2.03, Hold.SLOPE / 2.0, 0), 0.01, _METAL_DEEP)
-	for across: float in [-1.36, 0.0, 1.36]:
-		hull.add_box(Vector3(0.06, 0.56, 1.28), Vector3(2.07, 0.34, across), 0.028, _METAL_DARK)
-	return hull.commit()
-
-
 ## The corner post between this wall and the next.
 func _add_post(side: int) -> void:
-	var post: MeshInstance3D = _add_model(WorldParts.mesh("post", _build_post), _fading)
+	var post: MeshInstance3D = _add_model(WorldParts.mesh("post", HoldMeshes.post), _fading)
 	post.basis = Basis(Vector3.UP, side * PI / 2.0)
 	_posts.append(post)
-
-
-func _build_post() -> Mesh:
-	var hull := HullMesh.new()
-	hull.add_box(Vector3(0.22, 6.4, 0.22), Vector3(2.11, 3.1, -2.11), 0.09, _METAL)
-	hull.add_box(Vector3(0.15, 0.1, 0.15), Vector3(2.11, 6.33, -2.11), 0.04, _LAMP, 1.0)
-	for height: float in [0.35, 5.55]:
-		hull.add_box(Vector3(0.27, 0.18, 0.27), Vector3(2.11, height, -2.11), 0.06, _METAL_DARK)
-	return hull.commit()
 
 
 func _add_hatch() -> void:
@@ -234,52 +157,38 @@ func _add_hatch() -> void:
 	_add_model(flat, through, Vector3(0, 0.01, 0))
 	var lamp: ShaderMaterial = WorldParts.paint("hull")
 	lamp.set_shader_parameter(&"lamp_power", 1.9)
-	_add_model(WorldParts.mesh("ring", _build_ring), lamp)
+	_add_model(WorldParts.mesh("ring", HoldMeshes.ring), lamp)
 	var veil: ShaderMaterial = WorldParts.paint("curtain_light", 1)
 	_glow_with(veil)
-	var pane: ArrayMesh = _pane(Vector2(Hold.HATCH_HALF * 2.0, _VEIL_TALL))
+	var pane: ArrayMesh = HoldMeshes.pane(Vector2(Hold.HATCH_HALF * 2.0, _VEIL_TALL))
 	for side: int in 4:
 		var turn := Basis(Vector3.UP, side * PI / 2.0)
 		_add_model(pane, veil).transform = Transform3D(turn, turn * Vector3(Hold.HATCH_HALF, _VEIL_TALL / 2.0, 0))
-	_light.light_color = _CYAN
+	_light.light_color = HoldMeshes.CYAN
 	_light.omni_range = 2.8
 	_light.light_specular = 0.2
 	_light.position.y = 0.4
 	add_child(_light)
 
 
-func _build_ring() -> Mesh:
-	var hull := HullMesh.new()
-	hull.add_frame(Hold.HATCH_HALF, 0.055, 0.06, 0.02, _CYAN, 1.0)
-	return hull.commit()
-
-
-func _build_collars() -> Mesh:
-	var hull := HullMesh.new()
-	hull.add_frame(0.93, 0.16, 0.16, -1.2, _METAL_DARK)
-	hull.add_frame(0.93, 0.2, 0.24, _CHUTE_END, _METAL)
-	hull.add_frame(0.9, 0.05, 0.05, _CHUTE_END - 0.13, _CYAN, 1.0)
-	return hull.commit()
-
-
 func _add_chute() -> void:
-	_add_model(WorldParts.mesh("collars", _build_collars), _metal)
+	_add_model(WorldParts.mesh("collars", HoldMeshes.collars), _metal)
 	var tube: ShaderMaterial = WorldParts.paint("chute")
-	var pane: ArrayMesh = _pane(Vector2(1.8, _CHUTE_TOP - _CHUTE_END))
+	var pane: ArrayMesh = HoldMeshes.pane(Vector2(1.8, _CHUTE_TOP - HoldMeshes.CHUTE_END))
 	for side: int in 4:
 		var turn := Basis(Vector3.UP, side * PI / 2.0)
 		var wall: MeshInstance3D = _add_model(pane, tube)
-		wall.transform = Transform3D(turn, turn * Vector3(0.9, (_CHUTE_TOP + _CHUTE_END) / 2.0, 0))
+		wall.transform = Transform3D(turn, turn * Vector3(0.9, (_CHUTE_TOP + HoldMeshes.CHUTE_END) / 2.0, 0))
 	var cone := CylinderMesh.new()
 	cone.top_radius = 1.0
 	cone.bottom_radius = 2.0
-	cone.height = _CHUTE_END - _BEAM_END
+	cone.height = HoldMeshes.CHUTE_END - _BEAM_END
 	cone.cap_top = false
 	cone.cap_bottom = false
 	cone.radial_segments = 40
 	cone.rings = 6
 	var beam: ShaderMaterial = WorldParts.paint("beam")
-	_add_model(cone, beam, Vector3(0, (_CHUTE_END + _BEAM_END) / 2.0, 0))
+	_add_model(cone, beam, Vector3(0, (HoldMeshes.CHUTE_END + _BEAM_END) / 2.0, 0))
 	for shaft: ShaderMaterial in [tube, beam]:
 		_shafts.append(shaft)
 		_glow_with(shaft)
@@ -296,20 +205,6 @@ func _add_ship() -> void:
 	var paint: ShaderMaterial = WorldParts.paint("ship", -3)
 	_glow_with(paint)
 	_add_model(roof, paint, Vector3(0, -7.4, 0))
-
-
-## A flat pane facing right, with its size kept in the second texture place for the shaders.
-func _pane(size: Vector2) -> ArrayMesh:
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_normal(Vector3.RIGHT)
-	tool.set_uv2(size)
-	for spot: Vector2 in [
-		Vector2(0, 0), Vector2(1, 1), Vector2(0, 1), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1)
-	]:
-		tool.set_uv(spot)
-		tool.add_vertex(Vector3(0, (0.5 - spot.y) * size.y, (0.5 - spot.x) * size.x))
-	return tool.commit()
 
 
 func _glow_with(paint: ShaderMaterial) -> void:
