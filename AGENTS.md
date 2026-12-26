@@ -51,7 +51,7 @@ Needs Godot 4.8 on the PATH as `godot`, and Python 3.
 - **Size:** Take a second look at any script over 200 lines. Split it if it does more than one job, and leave it whole if it does one job well.
 - **Moving a file:** Use `git mv` and take its `.uid` or `.import` file along. Then search for the old path in `.gd`, `.tscn`, `.tres` and `.md` files, `project.godot` and `export_presets.cfg`.
   - **Folders named in code:** `curtain.gd` lists folders to load early in `_ALSO`, and does not look inside their subfolders. If a move leaves one out, nothing breaks, but the game stutters.
-- **Tests:** Add or change tests along with the code. Each file in `tests/game/` is named after what it tests.
+- **Tests:** Add or change tests along with the code. Each file in `tests/game/` is named after what it tests. Tests of a screen start with `extends GameTest` (`tests/game/support/game_test.gd`), which uses a spare save file, opens a phone-sized screen, taps it, and puts everything back.
 
 ## Backlog (Local-Only)
 

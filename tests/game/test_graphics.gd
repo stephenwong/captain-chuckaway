@@ -1,4 +1,4 @@
-extends GutTest
+extends GameTest
 ## The three graphics levels: what each one changes, where it shows, and what it must never touch.
 
 const _SCREENS: Array[String] = [Curtain.TITLE, Curtain.SHIP, Curtain.GAME]
@@ -8,10 +8,6 @@ const _MEDIUM: Graphics.Level = Graphics.Level.MEDIUM
 const _HIGH: Graphics.Level = Graphics.Level.HIGH
 
 
-func before_all() -> void:
-	Settings.path = "user://test-graphics.cfg"
-
-
 func before_each() -> void:
 	Settings.seen_help = true
 	Settings.heard = ["first"]
@@ -19,12 +15,8 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	DirAccess.remove_absolute(Settings.path)
-	Settings.seen_help = false
-	Settings.heard.clear()
-	Settings.graphics = _HIGH
+	super()
 	Graphics.apply(get_tree())
-	Game.pile_seed = 0
 
 
 func test_high_is_the_full_look_and_the_one_to_start_with() -> void:
@@ -56,7 +48,6 @@ func test_the_choice_is_saved_and_anything_unreadable_means_high() -> void:
 		Settings.load_all()
 		assert_eq(Settings.graphics, _HIGH, str(broken))
 		assert_eq(Settings.heard, PackedStringArray(["first"]), "the rest still loads")
-	Settings.heard.clear()
 
 
 func test_every_screen_and_small_view_shows_the_level() -> void:
@@ -118,11 +109,8 @@ func test_resetting_the_stars_keeps_the_level() -> void:
 ## At 1080 pixels across, 126 is the smallest size that Android advises for a finger.
 func test_the_panel_fits_and_its_buttons_suit_a_thumb() -> void:
 	for height: int in [1920, 2340]:
-		var phone := SubViewport.new()
-		phone.size = Vector2i(1080, height)
-		add_child_autofree(phone)
 		var panel: SettingsPanel = _SETTINGS.instantiate()
-		phone.add_child(panel)
+		open_phone(Vector2i(1080, height)).add_child(panel)
 		panel.open()
 		await wait_process_frames(3)
 		assert_true(Rect2(0, 0, 1080, height).encloses(panel._sheet.get_global_rect()), str(panel._sheet.get_global_rect()))

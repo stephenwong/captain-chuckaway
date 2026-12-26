@@ -1,66 +1,33 @@
-extends GutTest
+extends GameTest
 ## The crew's ship: the sums behind its view, what each core changes, and how the screen behaves.
 
-const _SCENE: String = "res://game/ship/ship.tscn"
 const _SIZES: Array[Vector2i] = [Vector2i(1080, 1920), Vector2i(1080, 2340), Vector2i(1080, 2400)]
-
-
-func before_all() -> void:
-	Settings.path = "user://test-settings.cfg"
 
 
 func before_each() -> void:
 	Settings.seen_help = true
 	Settings.heard = ["first"]
-	Ship._seen = -1
-
-
-func after_each() -> void:
-	DirAccess.remove_absolute(Settings.path)
-	Settings.seen_help = false
-	Settings.stars.clear()
-	Settings.heard.clear()
-	Ship._seen = -1
-	if Curtain.is_running():
-		Curtain._running.free()
 
 
 ## Saves some beaten dumps, and a golden toilet in the first of them.
 func _save_cores(count: int, has_toilet: bool = false) -> void:
 	Settings.stars.clear()
-	for dump: int in count:
-		Settings.stars[dump] = [true, false, has_toilet and dump == 0]
-	Settings.save()
+	beat(range(count))
+	if has_toilet and count > 0:
+		beat([0], true)
 
 
-func _open_ship(size := Vector2i(1080, 1920)) -> Ship:
+func _open_ship(size: Vector2i = SHORT_PHONE) -> Ship:
 	Settings.save()
-	var phone := SubViewport.new()
-	phone.size = size
-	phone.own_world_3d = true
-	add_child_autofree(phone)
-	var ship: Ship = (load(_SCENE) as PackedScene).instantiate()
-	phone.add_child(ship)
+	var ship: Ship = open_screen(Curtain.SHIP, size)
 	await wait_process_frames(3)
 	return ship
-
-
-func _tap(ship: Ship, at: Vector2) -> void:
-	for is_down: bool in [true, false]:
-		var touch := InputEventScreenTouch.new()
-		touch.pressed = is_down
-		touch.position = at
-		ship.get_viewport().push_input(touch)
 
 
 ## Taps the middle of a room, wherever it is on the screen now.
 func _tap_room(ship: Ship, room: StringName) -> void:
 	var middle: Vector2 = ShipView.ROOMS[room].get_center()
-	_tap(ship, ShipView.to_screen(Vector3(middle.x, middle.y, 0), ship._view, ship._screen()))
-
-
-func _press(ship: Ship, button: String) -> void:
-	(ship.get_node(button) as Button).pressed.emit()
+	tap(ship, ShipView.to_screen(Vector3(middle.x, middle.y, 0), ship._view, ship._screen()))
 
 
 func _back(ship: Ship) -> void:
@@ -373,14 +340,14 @@ func test_a_tap_visits_a_room_and_wakes_who_lives_there() -> void:
 	assert_true(ship._crew[&"clause"].is_playing(&"tapped"))
 	_end_slide(ship)
 	ship._chat.close()
-	_tap(ship, ShipView.to_screen(Vector3(0, -0.7, 0), ship._view, ship._screen()))
+	tap(ship, ShipView.to_screen(Vector3(0, -0.7, 0), ship._view, ship._screen()))
 	assert_eq(ship._room, &"", "a tap beside the rooms goes back")
 
 
 func test_the_whole_ship_button_ends_the_chat() -> void:
 	var ship: Ship = await _open_ship()
 	_tap_room(ship, &"bridge")
-	_press(ship, "%Back")
+	press(ship, "%Back")
 	assert_false(ship._chat.is_open())
 	assert_eq(ship._room, &"")
 
@@ -453,7 +420,7 @@ func test_after_a_skip_the_other_chats_wait_for_a_tap() -> void:
 	assert_true(ship._mark.visible)
 	_tap_room(ship, &"lounge")
 	_hear_out(ship)
-	_press(ship, "%Back")
+	press(ship, "%Back")
 	await wait_seconds(1.2)
 	assert_false(ship._chat.is_open(), "a line by the way does not start them again")
 
@@ -466,7 +433,7 @@ func test_a_chat_does_not_pull_the_player_out_of_a_room() -> void:
 	await wait_seconds(1.2)
 	assert_eq(ship._room, &"engine")
 	assert_does_not_have(Settings.heard, "dump_1")
-	_press(ship, "%Back")
+	press(ship, "%Back")
 	await wait_seconds(0.4)
 	assert_eq(ship._room, &"", "it waits until the whole ship is back")
 	assert_does_not_have(Settings.heard, "dump_1")
@@ -478,7 +445,7 @@ func test_a_tap_on_a_speech_mark_opens_its_chat() -> void:
 	_save_cores(1)
 	var ship: Ship = await _open_ship()
 	await wait_process_frames(2)
-	_tap(ship, ship._mark.get_rect().get_center() - Vector2(0, 30))
+	tap(ship, ship._mark.get_rect().get_center() - Vector2(0, 30))
 	assert_eq(ship._room, &"office")
 	assert_has(Settings.heard, "dump_1")
 
@@ -527,7 +494,7 @@ func test_spare_lines_start_again_after_the_ending() -> void:
 func test_the_back_button_undoes_one_thing_at_a_time() -> void:
 	var ship: Ship = await _open_ship()
 	_tap_room(ship, &"bridge")
-	_press(ship, "%Settings")
+	press(ship, "%Settings")
 	assert_true(ship._settings.is_open())
 	_back(ship)
 	assert_false(ship._settings.is_open())
@@ -579,16 +546,16 @@ func test_the_big_button_starts_the_dump_while_a_chat_is_open() -> void:
 	var ship: Ship = await _open_ship()
 	_tap_room(ship, &"engine")
 	assert_true(ship._chat.is_open())
-	_tap(ship, ship._go.get_global_rect().get_center())
+	tap(ship, ship._go.get_global_rect().get_center())
 	assert_true(ship._chat._at == 0, "the chat does not take the tap")
-	_catch_start(ship, _press.bind(ship, "%Go"))
+	_catch_start(ship, press.bind(ship, "%Go"))
 	assert_eq(Game.dump, 2)
 
 
 func test_the_first_press_shows_how_to_play() -> void:
 	Settings.seen_help = false
 	var ship: Ship = await _open_ship()
-	_press(ship, "%Go")
+	press(ship, "%Go")
 	assert_true(ship._help.is_open())
 	assert_false(ship._is_leaving)
 	_catch_start(ship, ship._help.close)
@@ -599,9 +566,9 @@ func test_a_tap_on_a_panel_does_not_move_the_chat_behind_it() -> void:
 	_save_cores(1)
 	var ship: Ship = await _open_ship()
 	_tap_room(ship, &"engine")
-	_press(ship, "%Settings")
+	press(ship, "%Settings")
 	await wait_seconds(0.4)
-	_tap(ship, Vector2(540, 960))
+	tap(ship, Vector2(540, 960))
 	assert_eq(ship._chat._at, 0)
 
 
@@ -609,7 +576,7 @@ func test_a_reset_turns_the_ship_dark_again() -> void:
 	_save_cores(12, true)
 	var ship: Ship = await _open_ship()
 	assert_eq(ship._shown, 12)
-	_press(ship, "%Settings")
+	press(ship, "%Settings")
 	ship._settings._reset_stars()
 	ship._settings.close()
 	assert_eq(_level_of(ship, &"hull"), 0)
@@ -624,7 +591,7 @@ func test_a_reset_during_a_chat_brings_the_welcome_back_after_it() -> void:
 	_save_cores(2)
 	var ship: Ship = await _open_ship()
 	_tap_room(ship, &"engine")
-	_press(ship, "%Settings")
+	press(ship, "%Settings")
 	ship._settings._reset_stars()
 	ship._settings.close()
 	await wait_seconds(0.5)

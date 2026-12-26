@@ -1,27 +1,10 @@
-extends GutTest
+extends GameTest
 ## What each core switches on, who has something to say, and that the words match the script.
 
 const _SCRIPT: String = "res://working-docs/crew-chats.md"
 const _CREW: Array[StringName] = [&"captain", &"pip", &"clause"]
-const _MOODS: Dictionary[StringName, Array] = {
-	&"captain": [&"proud", &"smug", &"sheepish"],
-	&"pip": [&"tired", &"amused", &"alarmed"],
-	&"clause": [&"blank", &"suspicious", &"delighted"],
-}
 const _ROOMS: Array[StringName] = [&"bridge", &"engine", &"office", &"bathroom", &"lounge", &"hull"]
 const _LONGEST: int = 90
-
-
-func before_all() -> void:
-	Settings.path = "user://test-story.cfg"
-
-
-func before_each() -> void:
-	_forget()
-
-
-func after_each() -> void:
-	_forget()
 
 
 func test_each_core_lights_one_place_in_order() -> void:
@@ -47,62 +30,62 @@ func test_each_core_lights_one_place_in_order() -> void:
 
 func test_dumps_count_in_any_order_and_only_with_the_first_star() -> void:
 	assert_eq(Story.beaten_count(), 0)
-	_beat([9, 2, 11])
+	beat([9, 2, 11])
 	assert_eq(Story.beaten_count(), 3)
 	Settings.stars[4] = [false, true, false]
 	assert_eq(Story.beaten_count(), 3, "the core is the first star")
 
 
 func test_only_the_twelve_real_dumps_count() -> void:
-	_beat([Dumps.SURPRISE, Dumps.ALL.size()], true)
+	beat([Dumps.SURPRISE, Dumps.ALL.size()], true)
 	assert_eq(Story.beaten_count(), 0)
 	assert_false(Story.has_toilet())
 
 
 func test_the_toilet_is_home_once_any_dump_has_its_third_star() -> void:
-	_beat([3])
+	beat([3])
 	assert_false(Story.has_toilet())
-	_beat([7], true)
+	beat([7], true)
 	assert_true(Story.has_toilet())
 
 
 func test_the_next_dump_is_the_first_one_not_beaten() -> void:
 	assert_eq(Story.next_dump(), 0)
-	_beat([0, 1, 5])
+	beat([0, 1, 5])
 	assert_eq(Story.next_dump(), 2, "a dump beaten early does not move the story on")
-	_beat([2, 3, 4])
+	beat([2, 3, 4])
 	assert_eq(Story.next_dump(), 6)
-	_beat(range(Dumps.ALL.size()))
+	beat(range(Dumps.ALL.size()))
 	assert_eq(Story.next_dump(), Dumps.SURPRISE)
 
 
 func test_dumps_open_one_at_a_time() -> void:
 	for beaten: int in Dumps.ALL.size() + 1:
-		_beat(range(beaten))
+		beat(range(beaten))
 		var open: Array = range(Dumps.ALL.size()).filter(Story.is_open)
 		assert_eq(open, range(mini(beaten + 1, Dumps.ALL.size())))
 		assert_true(Story.is_open(Dumps.SURPRISE))
 
 
 func test_a_dump_that_already_has_stars_stays_open() -> void:
-	_beat([4, 9])
+	beat([4, 9])
 	assert_eq(range(Dumps.ALL.size()).filter(Story.is_open), [0, 4, 9])
 
 
 func test_next_pile_never_leads_to_a_locked_dump() -> void:
-	_beat([0, 1, 2, 7])
+	beat([0, 1, 2, 7])
 	assert_eq(Story.dump_after(0), 1, "a replay goes on to the one after it")
 	assert_eq(Story.dump_after(2), 3)
 	assert_eq(Story.dump_after(7), 3, "dump 9 is still locked")
 	assert_eq(Story.dump_after(Dumps.SURPRISE), Dumps.SURPRISE)
-	_beat(range(Dumps.ALL.size()))
+	beat(range(Dumps.ALL.size()))
 	assert_eq(Story.dump_after(11), Dumps.SURPRISE)
 
 
 func test_a_chat_waits_until_every_dump_before_it_is_beaten() -> void:
-	_beat([0, 4, 5])
+	beat([0, 4, 5])
 	assert_eq(Story.chapters(), 1)
-	_beat([1, 2, 3])
+	beat([1, 2, 3])
 	assert_eq(Story.chapters(), 6)
 
 
@@ -158,7 +141,7 @@ func test_unknown_chats_in_a_save_are_ignored() -> void:
 
 func test_a_player_with_cores_is_welcomed_back_instead() -> void:
 	var fresh: Dictionary = Story.chat_for(&"captain", 0, [])
-	_beat([3])
+	beat([3])
 	var back: Dictionary = Story.chat_for(&"captain", 0, [])
 	assert_eq([fresh.id, back.id], ["first", "first"])
 	assert_ne(fresh.lines, back.lines)
@@ -253,7 +236,7 @@ func test_every_line_is_short_and_in_its_own_voice() -> void:
 	for id: String in words:
 		for row: Array in words[id]:
 			assert_lte(row[2].length(), _LONGEST, id)
-			assert_has(_MOODS[row[0]], row[1], id)
+			assert_has(MOODS[row[0]], row[1], id)
 			if row[0] != &"captain" and id != "narrow_5":
 				assert_false("!" in row[2], "only the captain shouts: " + id)
 	for id: String in Story._MAIN:
@@ -274,17 +257,6 @@ func test_the_words_match_the_script() -> void:
 	assert_eq(game.keys().filter(func(id: String) -> bool: return id not in script), [])
 	for id: String in script:
 		assert_eq(game.get(id, []), script[id], id)
-
-
-func _forget() -> void:
-	DirAccess.remove_absolute(Settings.path)
-	Settings.stars.clear()
-	Settings.heard.clear()
-
-
-func _beat(dumps: Array, with_toilet: bool = false) -> void:
-	for dump: int in dumps:
-		Settings.stars[dump] = [true, false, with_toilet]
 
 
 ## The new main chats on offer from the whole crew.

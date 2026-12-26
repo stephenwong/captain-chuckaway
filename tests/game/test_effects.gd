@@ -1,26 +1,15 @@
-extends GutTest
+extends GameTest
 ## Checks that the effects and the camera look after themselves and never get in the way of play.
 
 var game: Game
 
 
-func before_all() -> void:
-	Settings.path = "user://test-settings.cfg"
-
-
 func before_each() -> void:
-	Settings.shake_on = true
 	Settings.vibration_on = false
 	Game.pile_seed = 1101
 	Game.with_treasure = false
-	game = (load("res://game/play/game.tscn") as PackedScene).instantiate()
+	game = (load(Curtain.GAME) as PackedScene).instantiate()
 	add_child_autofree(game)
-
-
-func after_all() -> void:
-	Settings.vibration_on = true
-	Game.pile_seed = 0
-	Game.with_treasure = true
 
 
 func test_the_opening_swoop_moves_the_view_and_ends_where_it_should() -> void:

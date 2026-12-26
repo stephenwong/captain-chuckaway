@@ -1,4 +1,4 @@
-extends GutTest
+extends GameTest
 ## The crew's speech bubbles and chats: who is shown, how a chat goes on, and how it ends.
 
 const _LONG: String = "It is you, Captain. You threw away the cores. I drew that too, on the back of the last form."
@@ -21,24 +21,13 @@ func _make_talk() -> CaptainTalk:
 
 
 ## A phone screen with a chat box above where the big button goes.
-func _make_box(size: Vector2i = Vector2i(1080, 1920)) -> ChatBox:
-	var phone := SubViewport.new()
-	phone.size = size
-	add_child_autofree(phone)
+func _make_box(size: Vector2i = SHORT_PHONE) -> ChatBox:
 	var box := ChatBox.new()
 	box.position = Vector2(44, size.y - 560.0 - ChatBox.HEIGHT)
 	box.size = Vector2(size.x - 88.0, ChatBox.HEIGHT)
-	phone.add_child(box)
+	open_phone(size).add_child(box)
 	watch_signals(box)
 	return box
-
-
-func _tap(box: ChatBox, at: Vector2 = Vector2(500, 300)) -> void:
-	for is_down: bool in [true, false]:
-		var touch := InputEventScreenTouch.new()
-		touch.pressed = is_down
-		touch.position = at
-		box.get_viewport().push_input(touch)
 
 
 func test_the_captain_still_talks_when_nobody_is_named() -> void:
@@ -157,13 +146,13 @@ func test_nothing_to_say_opens_nothing() -> void:
 func test_a_tap_anywhere_shows_the_next_line() -> void:
 	var box: ChatBox = _make_box()
 	box.open(_chat)
-	_tap(box)
+	tap(box, Vector2(500, 300))
 	assert_signal_emit_count(box, "line_shown", 1, "a double tap does not run past the first line")
 	await wait_seconds(0.4)
-	_tap(box)
+	tap(box, Vector2(500, 300))
 	assert_signal_emit_count(box, "line_shown", 2)
 	await wait_seconds(0.4)
-	_tap(box, box._talk.global_position + box._talk.size / 2.0)
+	tap(box, box._talk.global_position + box._talk.size / 2.0)
 	assert_signal_emit_count(box, "line_shown", 3, "the bubble lets a tap through")
 
 
@@ -175,14 +164,14 @@ func test_a_tap_on_a_button_is_not_a_tap_on_the_chat() -> void:
 	box.get_viewport().add_child(button)
 	box.open(_chat)
 	await wait_seconds(0.4)
-	_tap(box, button.position + button.size / 2.0)
+	tap(box, button.position + button.size / 2.0)
 	assert_signal_emit_count(box, "line_shown", 1)
 	assert_true(box.is_open())
 
 
 func test_a_closed_chat_leaves_taps_alone() -> void:
 	var box: ChatBox = _make_box()
-	_tap(box)
+	tap(box, Vector2(500, 300))
 	assert_false(box.get_viewport().is_input_handled())
 
 

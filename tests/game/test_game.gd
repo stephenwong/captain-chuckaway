@@ -1,4 +1,4 @@
-extends GutTest
+extends GameTest
 ## Drives the real practice scene with touches and simulated play.
 
 const SEED: int = 1101
@@ -7,29 +7,11 @@ var game: Game
 var buzzes: Array[int]
 
 
-func before_all() -> void:
-	Settings.path = "user://test-settings.cfg"
-
-
 func before_each() -> void:
 	Game.pile_seed = SEED
 	Game.with_treasure = false
-	Settings.shake_on = true
-	Settings.vibration_on = true
 	buzzes = []
 	_start_game()
-
-
-func after_each() -> void:
-	Engine.time_scale = 1.0
-	Curtain.home = Curtain.SHIP
-
-
-func after_all() -> void:
-	Game.pile_seed = 0
-	Game.with_treasure = true
-	Settings.shake_on = true
-	Settings.vibration_on = true
 
 
 func test_a_tap_uses_exactly_one_tap_even_when_repeated() -> void:
@@ -253,24 +235,19 @@ func test_tapping_dull_junk_explains_and_costs_nothing() -> void:
 func test_the_open_menu_blocks_taps() -> void:
 	await _wait_for_turn()
 	var at: Vector2 = _find_on_screen(true)
-	(game.get_node("%OpenMenu") as Button).pressed.emit()
+	press(game, "%OpenMenu")
 	await wait_process_frames(2)
-	var event := InputEventScreenTouch.new()
-	event.position = at
-	for is_down: bool in [true, false]:
-		event = event.duplicate()
-		event.pressed = is_down
-		get_viewport().push_input(event)
+	tap(game, at)
 	assert_eq(game.run.taps_left, Game.TAPS)
 
 
 func test_the_open_menu_stops_the_game_until_it_closes() -> void:
 	await _wait_for_turn()
-	(game.get_node("%OpenMenu") as Button).pressed.emit()
+	press(game, "%OpenMenu")
 	assert_true(get_tree().paused)
-	(game.get_node("%CloseMenu") as Button).pressed.emit()
+	press(game, "%CloseMenu")
 	assert_false(get_tree().paused)
-	(game.get_node("%OpenMenu") as Button).pressed.emit()
+	press(game, "%OpenMenu")
 	game.free()
 	assert_false(get_tree().paused, "leaving must not freeze the next screen")
 
@@ -298,8 +275,6 @@ func test_a_trembling_finger_does_not_cancel_a_tap() -> void:
 
 
 func test_going_home_keeps_the_stars_won_so_far() -> void:
-	Settings.stars.clear()
-	Settings.heard.clear()
 	game.free()
 	Game.choose(0)
 	_start_game()
@@ -310,39 +285,27 @@ func test_going_home_keeps_the_stars_won_so_far() -> void:
 	game._keep_stars()
 	assert_eq(Settings.stars_for(0), [true, true, false])
 	assert_eq(Story.next_dump(), 1, "Play goes on to the next dump")
-	Game.dump = Dumps.SURPRISE
-	Settings.stars.clear()
-	Settings.heard.clear()
-
-
-## Where the curtain is taking the player. It stops before the scene changes, which would take the tests with it.
-func _caught() -> String:
-	if not Curtain.is_running():
-		return ""
-	Curtain._running.queue_free()
-	return Curtain._running._scene
 
 
 func test_home_is_the_ship_from_the_menu_and_the_results() -> void:
 	for button: String in ["%Home", "%HomeAgain"]:
-		(game.get_node(button) as Button).pressed.emit()
-		assert_eq(_caught(), Curtain.SHIP)
+		press(game, button)
+		assert_eq(caught(), Curtain.SHIP)
 	Curtain.home = Curtain.TITLE
-	(game.get_node("%HomeAgain") as Button).pressed.emit()
-	assert_eq(_caught(), Curtain.TITLE)
+	press(game, "%HomeAgain")
+	assert_eq(caught(), Curtain.TITLE)
 
 
 func test_next_goes_straight_on_without_the_ship() -> void:
-	_beat(range(4))
+	beat(range(4))
 	Game.dump = 3
-	(game.get_node("%Next") as Button).pressed.emit()
+	press(game, "%Next")
 	assert_eq(Game.dump, 4)
-	assert_eq(_caught(), Curtain.GAME)
+	assert_eq(caught(), Curtain.GAME)
 	Game.choose(Dumps.SURPRISE)
-	(game.get_node("%Next") as Button).pressed.emit()
+	press(game, "%Next")
 	assert_eq(Game.dump, Dumps.SURPRISE)
-	assert_eq(_caught(), Curtain.GAME)
-	Settings.stars.clear()
+	assert_eq(caught(), Curtain.GAME)
 
 
 # What the crew say.
@@ -352,25 +315,7 @@ func _open_dump(dump: int, tall: int = 2400) -> void:
 	game.free()
 	Settings.seen_help = true
 	Game.choose(dump)
-	var phone := SubViewport.new()
-	phone.size = Vector2i(1080, tall)
-	phone.own_world_3d = true
-	add_child_autofree(phone)
-	game = (load(Curtain.GAME) as PackedScene).instantiate()
-	phone.add_child(game)
-
-
-func _beat(dumps: Array) -> void:
-	for dump: int in dumps:
-		Settings.stars[dump] = [true, false, false]
-
-
-func _forget() -> void:
-	Settings.seen_help = false
-	Settings.stars.clear()
-	Settings.heard.clear()
-	Game.choose(Dumps.SURPRISE)
-	Hud._results = 0
+	game = open_screen(Curtain.GAME, Vector2i(1080, tall))
 
 
 func test_the_captain_introduces_a_dump_until_the_first_touch() -> void:
@@ -389,14 +334,12 @@ func test_the_captain_introduces_a_dump_until_the_first_touch() -> void:
 		assert_signal_emitted(game.camera, "touched", "the pile gets the touch as well")
 		await wait_seconds(0.4)
 		assert_false(intro.visible)
-	_forget()
 
 
 func test_the_captain_stops_by_himself() -> void:
 	_open_dump(1)
 	await wait_seconds(4.5)
 	assert_false(game.hud._intro.visible)
-	_forget()
 
 
 func test_the_introduction_never_covers_the_name_of_the_dump() -> void:
@@ -406,7 +349,6 @@ func test_the_introduction_never_covers_the_name_of_the_dump() -> void:
 		var place: Rect2 = game.hud._intro.get_global_rect()
 		assert_lt(place.end.y, (game.get_node("%DumpTitle") as Control).get_global_rect().position.y)
 		assert_true(Rect2(0, 0, 1080, tall).encloses(place))
-	_forget()
 
 
 func test_the_captain_waits_for_the_curtain_to_open() -> void:
@@ -417,7 +359,6 @@ func test_the_captain_waits_for_the_curtain_to_open() -> void:
 	await wait_process_frames(3)
 	assert_true(game.hud._intro.visible)
 	Curtain._running.free()
-	_forget()
 
 
 func test_pip_gives_the_first_lesson_in_place_of_the_captain() -> void:
@@ -430,7 +371,6 @@ func test_pip_gives_the_first_lesson_in_place_of_the_captain() -> void:
 		assert_eq(help._words.text, old_words, "nothing changes without her portrait")
 	help._show_teacher(PlaceholderTexture2D.new())
 	assert_eq(help._words.text, CrewLines.hint(&"hint_tap").words)
-	_forget()
 
 
 func _finished_run(stars: Array[bool]) -> LevelRun:
@@ -444,8 +384,7 @@ func _finished_run(stars: Array[bool]) -> LevelRun:
 
 
 func test_the_results_say_what_the_new_core_switched_on() -> void:
-	_forget()
-	_beat([0, 5])
+	beat([0, 5])
 	_open_dump(1)
 	var stars: Array[bool] = [true, true, false]
 	Settings.earn(1, stars)
@@ -460,7 +399,6 @@ func test_the_results_say_what_the_new_core_switched_on() -> void:
 	game.hud.show_result(_finished_run(stars), stars, 5, true, false, false)
 	await wait_process_frames(2)
 	assert_eq(game.hud._result._talk.words, "Biggest group: 5. I have drawn a small graph.")
-	_forget()
 
 
 ## Shows the results of a try, and says what the big button does: its words, and where it leads.
@@ -482,34 +420,31 @@ func _main_button(dump: int, stars: Array[bool]) -> Array:
 
 
 func test_the_first_win_of_a_dump_leads_home() -> void:
-	_forget()
 	var won: Array[bool] = [true, false, false]
-	_beat([0, 1, 2])
+	beat([0, 1, 2])
 	assert_eq(_main_button(3, won), ["Take it home", "home"])
 	assert_false((game.hud.get_node("%HomeAgain") as Button).visible, "one way home is enough")
 	assert_eq(_main_button(3, won), ["Take it home", "home"], "the ship has not told its story yet")
 	Settings.heard = ["first", "dump_1", "dump_2", "dump_3", "dump_4"]
 	assert_eq(_main_button(3, won), ["Next pile", "next"], "a dump beaten before goes straight on")
 	assert_true((game.hud.get_node("%HomeAgain") as Button).visible)
-	_beat(range(4, 11))
+	beat(range(4, 11))
 	assert_eq(_main_button(11, won), ["Take it home", "home"], "the last dump has no next one")
 	assert_eq(_main_button(Dumps.SURPRISE, won), ["Next pile", "next"])
 	assert_eq(_main_button(4, [false, false, false]), [], "a loss offers another go")
 	Curtain.home = Curtain.TITLE
 	assert_eq(_main_button(5, won), ["Next pile", "next"], "without the ship there is nothing to see")
-	_forget()
 
 
 ## The next dump is chosen before the curtain has closed on the old one.
 func test_back_while_leaving_gives_no_stars_to_the_next_dump() -> void:
-	_forget()
-	_beat([0, 1, 2])
+	beat([0, 1, 2])
 	_open_dump(3)
 	game.run.core_out()
 	game._show_result()
-	(game.hud.get_node("%ReplayAgain") as Button).pressed.emit()
+	press(game.hud, "%ReplayAgain")
 	assert_eq(Settings.stars.keys(), [0, 1, 2, 3])
-	assert_eq(_caught(), Curtain.GAME)
+	assert_eq(caught(), Curtain.GAME)
 	await wait_process_frames(2)
 	game._play_next()
 	assert_eq(Game.dump, 4)
@@ -517,8 +452,7 @@ func test_back_while_leaving_gives_no_stars_to_the_next_dump() -> void:
 	game._go_home()
 	game._replay()
 	assert_eq(Settings.stars.keys(), [0, 1, 2, 3], "nobody has played the next one yet")
-	assert_eq(_caught(), Curtain.GAME)
-	_forget()
+	assert_eq(caught(), Curtain.GAME)
 
 
 func test_the_cards_wait_for_the_curtain_to_open() -> void:
@@ -530,29 +464,25 @@ func test_the_cards_wait_for_the_curtain_to_open() -> void:
 	await wait_seconds(0.8)
 	assert_eq((game.get_node("%Goals") as Control).modulate.a, 1.0)
 	Curtain._running.free()
-	_forget()
 
 
 func test_nothing_comes_on_after_a_loss_a_surprise_or_without_the_ship() -> void:
-	_forget()
 	var won: Array[bool] = [true, false, false]
 	var lost: Array[bool] = [false, false, false]
 	_open_dump(3)
 	assert_eq(game.hud._pick_line(_finished_run(lost), lost, 5, false, false).words,
 		"The core is not lost. We know exactly where it is.")
-	_forget()
+	forget()
 	_open_dump(Dumps.SURPRISE)
 	assert_string_contains(game.hud._pick_line(_finished_run(won), won, 5, false, false).words, "Core recovered.")
 	Curtain.home = Curtain.TITLE
-	_forget()
+	forget()
 	_open_dump(3)
 	Settings.earn(3, won)
 	assert_string_contains(game.hud._pick_line(_finished_run(won), won, 5, false, false).words, "Core recovered.")
-	_forget()
 
 
 func test_the_results_know_about_a_flushed_toilet_and_someone_who_stayed() -> void:
-	_forget()
 	_open_dump(Dumps.SURPRISE)
 	var won: Array[bool] = [true, false, false]
 	assert_eq(game.hud._pick_line(_finished_run(won), won, 5, true, false).words,
@@ -563,7 +493,6 @@ func test_the_results_know_about_a_flushed_toilet_and_someone_who_stayed() -> vo
 	assert_string_contains(game.hud._pick_line(run, won, 5, false, false).words, "phew")
 	Hud._results = 0
 	assert_string_contains(game.hud._pick_line(run, won, 5, false, true).words, "Core recovered.")
-	_forget()
 
 
 func test_nobody_talks_over_the_results_on_a_short_phone() -> void:
@@ -572,7 +501,6 @@ func test_nobody_talks_over_the_results_on_a_short_phone() -> void:
 	game.hud.show_result(_finished_run(lost), lost, 5, true, false, false)
 	await wait_process_frames(3)
 	assert_false(game.hud._result._talk.visible)
-	_forget()
 
 
 func test_random_play_always_finishes() -> void:
@@ -687,7 +615,7 @@ func test_leaving_wins_at_the_hatch_without_the_treasure() -> void:
 	_drop_core()
 	await wait_physics_frames(3)
 	await _wait_for_turn()
-	(game.get_node("%Leave") as Button).pressed.emit()
+	press(game, "%Leave")
 	assert_eq(game.state, Game.State.OVER)
 	await wait_seconds(0.6)
 	var blast: Node3D = game.effects.get_child(-1)
@@ -855,7 +783,7 @@ func test_the_rest_of_the_pile_steps_back_while_a_group_is_held() -> void:
 
 
 func _start_game() -> void:
-	game = (load("res://game/play/game.tscn") as PackedScene).instantiate()
+	game = (load(Curtain.GAME) as PackedScene).instantiate()
 	add_child_autofree(game)
 	game.effects.vibrate = func(milliseconds: int) -> void: buzzes.append(milliseconds)
 

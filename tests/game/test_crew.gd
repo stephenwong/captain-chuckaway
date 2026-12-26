@@ -1,12 +1,7 @@
-extends GutTest
+extends GameTest
 ## The crew on the ship: their stand-ins, how their moves are layered, and their lights.
 ## Everything here passes with no models and no new portraits, and checks each one once it exists.
 
-const _MOODS: Dictionary[StringName, Array] = {
-	&"captain": [&"proud", &"smug", &"sheepish"],
-	&"pip": [&"tired", &"amused", &"alarmed"],
-	&"clause": [&"blank", &"suspicious", &"delighted"],
-}
 const _MOST_TRIANGLES: int = 25000
 const _REPEATING: Array[StringName] = [&"idle", &"look"]
 
@@ -367,10 +362,10 @@ func test_a_bone_that_a_move_leaves_alone_does_not_stop() -> void:
 
 
 func test_portraits_are_drawn_and_kept_small_in_memory() -> void:
-	for who: StringName in _MOODS:
+	for who: StringName in MOODS:
 		# The captain is also shown large, on the title.
 		var size: int = 768 if who == &"captain" else 640
-		for mood: StringName in _MOODS[who]:
+		for mood: StringName in MOODS[who]:
 			var face: Texture2D = CaptainTalk.find_face(who, mood)
 			assert_eq(face.get_size(), Vector2(size, size), "%s %s" % [who, mood])
 			assert_true(face.get_image().is_compressed(), "%s %s" % [who, mood])

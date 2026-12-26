@@ -1,17 +1,5 @@
-extends GutTest
+extends GameTest
 ## Saving and loading the switches and stars.
-
-
-func before_all() -> void:
-	Settings.path = "user://test-settings.cfg"
-
-
-func after_each() -> void:
-	DirAccess.remove_absolute(Settings.path)
-	Settings.music_on = true
-	Settings.shake_on = true
-	Settings.stars.clear()
-	Settings.heard.clear()
 
 
 func test_everything_comes_back_after_saving() -> void:
