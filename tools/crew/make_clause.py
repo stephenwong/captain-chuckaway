@@ -556,7 +556,7 @@ def body(s, B):
     top = b.front(plain, x, dip + x * slope - .012 * k)[1]; x = x[:int(np.argmax(np.r_[top[:, 1] > -.12, True]))]           # as far as the shoulder, then over it
     for q in (-1, 1):
         cord(s, on(plain, q * x, dip + x * slope - .012 * k, .006), .0150, 'gold', BRASS, B); stitches(s, on(plain, q * (x + .0), dip + x * slope - .135 * k, .003), thread, B)
-    stitches(s, on(wc, -.115, np.linspace(-1.98, -2.55, 60), .003), thread, B); a = np.linspace(0, 1, 60)
+    stitches(s, on(wc, -.115, np.linspace(-1.98, -2.55, 60), .003), thread, B)
     P = np.concatenate([np.c_[np.full(60, px - pw + .035), np.linspace(pz + ph - .11, pz - ph + .035, 60)], np.c_[np.linspace(px - pw + .035, px + pw - .035, 60), np.full(60, pz - ph + .035)], np.c_[np.full(60, px + pw - .035), np.linspace(pz - ph + .035, pz + ph - .11, 60)]]); stitches(s, on(wc, P[:, 0], P[:, 1], .003), thread, B)
     for z in (-1.99, -2.20):
         p, n = b.front(wc, .02, z); button(s, p[0], n[0], .062, B)
@@ -632,7 +632,7 @@ def clause(s, mood):
 # ------------------------------------------------------------------ pictures
 def sheet(folder, out):
     """contact sheet: captain and all three moods large, the faces at full size, and a row at phone size"""
-    ims = [Image.open(p).convert('RGBA') for p in [FONTS + '../ui/captain/proud.png'] + [f'{folder}{m}.png' for m in MOODS]]; page = Image.new('RGBA', (2600, 1690), K.BACKDROP); x = 20
+    ims = [Image.open(p).convert('RGBA') for p in [FONTS + '../ui/captain/proud.png'] + [f'{folder}{m}.png' for m in MOODS]]; page = Image.new('RGBA', (2600, 1690), K.BACKDROP)
     for i, im in enumerate(ims):
         page.alpha_composite(im.resize((630, 630), Image.LANCZOS), (20 + i * 643, 20)); page.alpha_composite(im.crop((190, 190, 820, 720)), (20 + i * 643, 690))
         for size in (260, 150, 96):

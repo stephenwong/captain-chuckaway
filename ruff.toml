@@ -1,0 +1,11 @@
+# Looks for mistakes in the Python scripts, and leaves their layout alone. Run it with tools/check.sh (ADR 028).
+target-version = "py311"
+extend-exclude = ["prototypes"]
+
+[lint]
+# E9: cannot be read. F: unused or undefined names. PLE: sure errors. B: likely bugs.
+# RUF034 and SIM223: conditions that can only go one way.
+select = ["E9", "F", "PLE", "B", "RUF034", "SIM223"]
+# Fine as the art scripts use them: B007 unused loop numbers, B008 colours as defaults, B023 small
+# functions used at once inside a loop, and B905 pairing lists of any length.
+ignore = ["B007", "B008", "B023", "B905"]

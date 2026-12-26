@@ -5,7 +5,7 @@ extends Node3D
 
 enum State { FILLING, READY, IMPLODING, SETTLING, LAST_FALL, OVER }
 
-static var TAPS: int = 10
+static var taps: int = 10
 static var with_treasure: bool = true
 ## Which dump is being played, or Dumps.SURPRISE for a random pile.
 static var dump: int = Dumps.SURPRISE
@@ -26,7 +26,7 @@ var state: State = State.FILLING:
 	set(value):
 		state = value
 		_finger.is_open = value == State.READY
-var run := LevelRun.new(TAPS, 1, with_treasure)
+var run := LevelRun.new(taps, 1, with_treasure)
 ## What got out, in order: "core" and "treasure".
 var left: Array[String] = []
 ## Groups that can be tapped, as lists of piece IDs.
@@ -61,7 +61,7 @@ static func choose(index: int) -> void:
 	_is_replay = false
 	if index == Dumps.SURPRISE:
 		pile_seed = 0
-		TAPS = 10
+		taps = 10
 		_spare_taps = 3
 		_theme = randi_range(0, Dumps.THEMES - 1)
 		RescueBeam.height = 1.6
@@ -69,7 +69,7 @@ static func choose(index: int) -> void:
 		return
 	var plan: Dictionary = Dumps.ALL[index]
 	pile_seed = plan.seed
-	TAPS = plan.taps
+	taps = plan.taps
 	_spare_taps = plan.spare
 	_theme = plan.theme
 	RescueBeam.height = plan.beam

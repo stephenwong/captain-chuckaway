@@ -1,6 +1,9 @@
 extends PlayTest
 ## The help a stuck player gets: rescues, shakes and the last resort.
 
+const BALL: JunkType = preload("res://game/junk/ball.tres")
+const CRATE: JunkType = preload("res://game/junk/crate.tres")
+
 
 func test_a_core_stuck_for_two_turns_gets_a_free_rescue() -> void:
 	await _wait_for_turn()
@@ -21,7 +24,7 @@ func test_a_core_stuck_for_two_turns_gets_a_free_rescue() -> void:
 	await _wait_for_turn()
 	assert_eq(game.groups.size(), 2)
 	assert_eq(game.state, Game.State.READY)
-	assert_eq(game.run.taps_left, Game.TAPS, "a rescue is free")
+	assert_eq(game.run.taps_left, Game.taps, "a rescue is free")
 	assert_eq((game.get_node("%BannerTitle") as Label).text, "Need a hand?")
 	assert_string_contains((game.get_node("%BannerReason") as Label).text, "Tap the flashing")
 	assert_true(game.groups.any(func(group: Array) -> bool:
@@ -32,8 +35,6 @@ func test_rescues_stop_after_three_tries() -> void:
 	await _wait_for_turn()
 	for body: JunkBody in game.pile.pieces():
 		body.free()
-	var ball: JunkType = load("res://game/junk/ball.tres")
-	var crate: JunkType = load("res://game/junk/crate.tres")
 	# Pieces that change are moved far apart, so no rescue can ever work.
 	var moved: Array[int] = [0]
 	game.pile.child_entered_tree.connect(func(body: JunkBody) -> void:
@@ -42,10 +43,10 @@ func test_rescues_stop_after_three_tries() -> void:
 		body.position = Vector3(50.0 * moved[0], 0, 0))
 	# Five sets over the hatch, too far apart to touch: a crate and two balls in each.
 	for height: int in 5:
-		for piece: Array in [[crate, Vector3.ZERO], [ball, Vector3(-0.8, 0, 0)], [ball, Vector3(0, 0, 0.8)]]:
+		for piece: Array in [[CRATE, Vector3.ZERO], [BALL, Vector3(-0.8, 0, 0)], [BALL, Vector3(0, 0, 0.8)]]:
 			_add_still(piece[0], piece[1] + Vector3(0, 1.0 - height * 2.0, 0))
 	for i: int in 3:
-		_add_still(ball, Vector3(-1.4 + i * 0.7, 4.5, 0))
+		_add_still(BALL, Vector3(-1.4 + i * 0.7, 4.5, 0))
 	game.pile.core.freeze = true
 	game.pile.core.position = Vector3(0, 1.2, 0)
 	for turn: int in Rescue.STUCK_TURNS:
@@ -62,8 +63,8 @@ func test_a_rescued_match_flashes_until_a_tap() -> void:
 		body.free()
 	# One group over the hatch, and another high above that cannot help.
 	for i: int in 3:
-		_add_frozen(load("res://game/junk/ball.tres"), Vector3(-0.7 + i * 0.7, 0.5, 0))
-		_add_frozen(load("res://game/junk/crate.tres"), Vector3(-0.7 + i * 0.7, 4.5, 0))
+		_add_frozen(BALL, Vector3(-0.7 + i * 0.7, 0.5, 0))
+		_add_frozen(CRATE, Vector3(-0.7 + i * 0.7, 4.5, 0))
 	game.pile.core.freeze = true
 	game.pile.core.position = Vector3(0, 1.3, 0)
 	await wait_physics_frames(2)
@@ -96,32 +97,30 @@ func test_a_rescue_that_makes_no_match_tries_again() -> void:
 	await _wait_for_turn()
 	for body: JunkBody in game.pile.pieces():
 		body.free()
-	var ball: JunkType = load("res://game/junk/ball.tres")
-	var crate: JunkType = load("res://game/junk/crate.tres")
 	var sofa: JunkType = load("res://game/junk/sofa.tres")
 	# Hold changed pieces still too, so they cannot roll back together.
 	game.pile.child_entered_tree.connect(func(body: JunkBody) -> void: body.freeze = true)
 	# Two sofas reach the ball, but once they turn into balls they no longer touch it.
-	_add_frozen(ball, Vector3(0, 0.3, 0))
+	_add_frozen(BALL, Vector3(0, 0.3, 0))
 	_add_frozen(sofa, Vector3(-1.09, 0.3, 0))
 	_add_frozen(sofa, Vector3(0, 0.3, 1.09), PI / 2.0)
 	# These still touch after the change.
-	_add_frozen(crate, Vector3(0, 1.4, 0))
-	_add_frozen(ball, Vector3(-0.8, 1.4, 0))
-	_add_frozen(ball, Vector3(0, 1.4, 0.8))
+	_add_frozen(CRATE, Vector3(0, 1.4, 0))
+	_add_frozen(BALL, Vector3(-0.8, 1.4, 0))
+	_add_frozen(BALL, Vector3(0, 1.4, 0.8))
 	# A ready group that cannot help, so the pile is not shaken.
 	for i: int in 3:
 		_add_frozen(sofa, Vector3(-1.4 + i * 0.7, 4.5, 0))
 	game.pile.core.freeze = true
 	game.pile.core.position = Vector3(1.4, 1.2, 0)
 	for turn: int in Rescue.STUCK_TURNS:
-		assert_eq(_count_kind(ball), 3, "no rescue yet")
+		assert_eq(_count_kind(BALL), 3, "no rescue yet")
 		game._settle()
 		await _wait_for_turn()
 	assert_eq(_count_kind(sofa), 3, "the first try changed the two low sofas")
 	assert_true(game.groups.any(func(group: Array) -> bool:
 		return Rescue.helps(game.pile.core.position, game.pile.places(group))))
-	assert_eq(game.run.taps_left, Game.TAPS)
+	assert_eq(game.run.taps_left, Game.taps)
 
 
 func test_shakes_stop_after_three_in_a_row() -> void:

@@ -134,9 +134,8 @@ def build(mood,size,samples,out,h):
         p=np.array(pts,float); c=p.mean(0); rings=[(1,z0),(1,z1-bev),(1-bev/np.abs(p-c).max()*1.2,z1),(0,z1+.004)]
         V=np.concatenate([np.c_[c+(p-c)*s,np.full(len(p),z)] for s,z in rings]); return obj(V,gridq(4,len(p),True),col,m,mw,smooth=False)
     star=lambda r,k=.5,n=5:[(r*(1 if i%2==0 else k)*math.sin(i*math.pi/n),r*(1 if i%2==0 else k)*math.cos(i*math.pi/n)) for i in range(2*n)][::-1]
-    GOLD=hexc('#ffb21e');GOLDL=hexc('#ffd25a');GOLDD=hexc('#b8610a');RED=hexc('#e0102c');REDD=hexc('#8d0a26');BLUE=hexc('#1f3fd0');NAVY=hexc('#101a4a');BLACK=hexc('#0a0d1c');WHITE=hexc('#fffaf0')
+    GOLD=hexc('#ffb21e');GOLDL=hexc('#ffd25a');GOLDD=hexc('#b8610a');RED=hexc('#e0102c');REDD=hexc('#8d0a26');BLUE=hexc('#1f3fd0');BLACK=hexc('#0a0d1c');WHITE=hexc('#fffaf0')
     H0=hexc('#3a1606');H1=hexc('#a55016')
-    rng=np.random.default_rng(4)
     piv=Matrix.Translation((0,0,-.95)); R=lambda d,a:Matrix.Rotation(math.radians(d),4,a)
     HM=piv@R(M['roll'],'Y')@R(M['yaw'],'Z')@R(M['pitch'],'X')@piv.inverted()
     if M['sweat']: HM=Matrix.Translation((0,0,.07))@HM
@@ -192,7 +191,7 @@ def build(mood,size,samples,out,h):
     C=mix(C,hexc('#5a1410'),.75*np.exp(-((ax-.115)**2+(y+1.17)**2+(z+.225)**2)/.075**2))
     obj(V,Q,C,'skin',HM)
     if m['teeth']:
-        gap=.0; tw=.145; tx=np.abs(((g.X-m['x'])/tw+.5)%1-.5)*tw          # distance from the middle of each tooth
+        tw=.145; tx=np.abs(((g.X-m['x'])/tw+.5)%1-.5)*tw          # distance from the middle of each tooth
         t=np.maximum(skin0+.062,d2-.03); t=smax(t,-(skin0+.15),.02); t=t+.013*sst(.050,.0725,tx)+frontm
         if m['teeth']==1: t=smax(t,(zu-.088)-g.Z,.03)
         else: t=t+.020*np.exp(-((g.Z-(-.585+m['c']*X*X))/.013)**2)
@@ -224,12 +223,12 @@ def build(mood,size,samples,out,h):
             v=.86+.30*r.random(); sweep(Q_,w,w*.9,'hair',c0*1.0,c1*v,seg=seg,lobes=lob,amp=.16,twist=1.3*(r.random()-.5),phase=a,mw=mw,face=face,tone=.82+.35*np.sin(np.pi*tt)**2)
     tp=M['tip']; dr=M['drop']
     for sx in(-1,1):
-        k=1.0 if sx>0 else 1.0
+        k=1.0
         if not dr: Pm=[(.03,-1.25,-.27),(.24,-1.24,-.265),(.52,-1.17,-.36),(.82,-1.02,-.32),(1.05,-.90,-.13+tp*.4),(1.14,-.86,.08+tp),(1.05,-.87,.21+tp),(.94,-.88,.15+tp),(.96,-.885,.07+tp)]
         else: Pm=[(.03,-1.25,-.25),(.24,-1.24,-.24),(.50,-1.17,-.33),(.74,-1.05,-.46),(.92,-.96,-.62),(1.04,-.92,-.73),(1.14,-.91,-.70),(1.12,-.915,-.62)]
         Pm=[(sx*(a-.03),b,c_+M.get('mz',0)) for a,b,c_ in Pm]; bundle(Pm,[.05,.17,.20,.175,.115,.075,.055,.045,.025] if not dr else [.05,.17,.19,.155,.10,.065,.05,.025],n=8,seed=3+sx,lob=9,ragged=.12)
         # eyebrow: inner, middle and outer heights
-        i=0 if sx<0 else 1; zi,zm,zo,_=M['brow'][i]; zb=lambda v:v-.0
+        i=0 if sx<0 else 1; zi,zm,zo,_=M['brow'][i]
         Pb=[(.10,zi),(.24,(zi*.45+zm*.55)),(.44,zm),(.66,zo*.6+zm*.4),(.80,zo-.05)]
         PB=[(sx*a,-1.03+.42*max(0,a-.12)**1.6,b-.03) for a,b in Pb]; bundle(PB,[.10,.135,.125,.085,.015],n=6,seed=20+sx,nn=90,seg=28,lob=7,depth=.6,ragged=.35,c0=H0*.75,c1=H1*.72)
         for j in range(4): bundle([(sx*(.74+.03*j),-.44+.12*j,1.10),(sx*(.955+.015*j),-.52+.13*j,.62),(sx*(.955+.015*j),-.55+.13*j,.36-.05*j),(sx*(.93+.015*j),-.57+.13*j,.20-.07*j)],[.08,.10,.085,.012],c0=H0*.75,c1=H1*.55,n=3,seed=40+j,nn=60,seg=20,lob=7,face=(sx,-.4,0),depth=.6)
@@ -245,7 +244,7 @@ def build(mood,size,samples,out,h):
     c_=mix(np.broadcast_to(BLUE,V.shape),hexc('#0a1566'),np.clip(.8*gs+.0,0,1)); c_=mix(c_,hexc('#6c8cff'),.75*np.clip(stitch,0,1)); c_=mix(c_,hexc('#10238c'),np.clip(-fold*18,0,.5)); obj(V.reshape(-1,3),gridq(150,nf,True)[:,::-1],c_.reshape(-1,3),'velvet',CM)
     ringp=lambda r,z,n=300:np.stack([r*np.sin(np.linspace(0,2*np.pi,n)),-r*1.04*np.cos(np.linspace(0,2*np.pi,n)),z*np.ones(n)],-1)
     k=np.argmin(np.abs(sp[:,1]-.636)*(sp[:,0]>1.3)+9*(sp[:,0]<=1.3)); pp=ringp(sp[k,0]+.004,sp[k,1]); aa=np.linspace(0,2*np.pi,300); pp[:,2]+=lift[k,0]*0+sst(.3,.66,sp[k,1])*(.115*np.cos(aa)+.05*np.cos(aa)**2-.03); sweep(pp,.026,.026,'gold',GOLD,seg=14,face=(0,0,1),mw=CM)
-    band=np.array([(.935,-.03),(.955,.0),(.96,.15),(.962,.30),(.95,.33)]); lb=[]
+    band=np.array([(.935,-.03),(.955,.0),(.96,.15),(.962,.30),(.95,.33)])
     V=np.stack([band[:,:1]*np.sin(ph),-band[:,:1]*1.04*np.cos(ph),np.broadcast_to(band[:,1:],(5,nf))],-1); obj(V.reshape(-1,3),gridq(5,nf,True)[:,::-1],hexc('#0d1330'),'velvet',CM)
     for z_,rr_ in((.31,.034),(.03,.022)): sweep(ringp(.968,z_,700),rr_,rr_,'gold',GOLDD,GOLDL,seg=16,lobes=3,amp=.35,twist=150,face=(0,0,1),mw=CM)
     # visor
@@ -295,13 +294,12 @@ def build(mood,size,samples,out,h):
     for i,rad in((4,.032),(1,.026)): P_=V[i].copy(); P_=np.r_[P_,P_[:2]]; sweep(P_+np.array([0,0,.01]),rad,rad,'gold',GOLDD if i==1 else GOLD,GOLDL if i==1 else None,seg=14,lobes=3 if i==1 else 0,amp=.3,twist=90,face=(0,0,1),mw=BO)
     for sx in(-1,1): button((sx*.36,-.655,-1.20),(sx*.42,-1,.05),.075,BO)
     # sash, from his right shoulder across to the left hip
-    u=np.linspace(0,1,120); w=np.linspace(-1,1,31); cxs=-1.02+1.95*u; czs=-1.28-1.35*u; dx,dz=1.35/2.372,1.95/2.372
+    u=np.linspace(0,1,120); w=np.linspace(-1,1,31); dx,dz=1.35/2.372,1.95/2.372
     UU,WW=np.meshgrid(u,w,indexing='ij'); sx_=(-1.02+1.95*UU)+WW*.185*dx; sz_=np.minimum((-1.28-1.35*UU)+WW*.185*dz,-1.27); p,n=b.front(ndi.gaussian_filter(f,3),sx_.ravel(),sz_.ravel(),0); lf=.05*np.sqrt(np.clip(1-WW.ravel()**4,0,1))+.006+.007*np.sin(WW.ravel()*9+UU.ravel()*4)
     c_=mix(np.broadcast_to(hexc('#2b55f0'),p.shape),WHITE,(np.abs(WW.ravel())<.16)*.95); c_=mix(c_,hexc('#ffb21e'),(np.abs(WW.ravel())>.80)*1.0); obj(p+n*lf[:,None],gridq(120,31,False),c_,'velvet',BO)
     # buttons
     for sx in(-1,1):
         for z_ in(-1.60,-1.92,-2.24):
-            if sx<0 and z_<-1.5 and z_>-2.0 and False: continue
             p,n=b.front(fs,sx*.33,z_,.05 if sx<0 else .0105); button(p[0],n[0],.088,BO)
     # epaulettes with fringe
     for sx in(-1,1):
@@ -358,7 +356,7 @@ def finish(raw,out,size=1024):
     im=np.asarray(Image.open(raw).convert('RGBA')).astype(float)/255; n=im.shape[0]; w=12*n/1024
     c=im[...,:3]; l=(c@np.array([.3,.59,.11]))[...,None]; c=np.clip(l+(c-l)*1.12,0,1); c=c*.72+.28*(c*c*(3-2*c)); im=np.dstack([c,im[...,3]])
     pad=np.pad(im,((0,60),(0,0),(0,0)),mode='edge'); a=pad[...,3]
-    lab,k=ndi.label(a>.5); big=np.argmax(np.bincount(lab.ravel())[1:])+1 if k else 0
+    lab,k=ndi.label(a>.5)
     solid=ndi.binary_fill_holes(a>.5); up=4 if n<800 else 2
     A=np.asarray(Image.fromarray((np.where(solid,np.maximum(a,ndi.binary_erosion(solid)),a)*255).astype(np.uint8)).resize((n*up,(n+60)*up),Image.LANCZOS)).astype(float)/255
     dist=ndi.distance_transform_edt(A<.5); dist=ndi.gaussian_filter(dist,1.5*up); o=np.clip((w*up-dist)/up+.5,0,1); o=np.asarray(Image.fromarray((o*255).astype(np.uint8)).resize((n,n+60),Image.BOX)).astype(float)/255

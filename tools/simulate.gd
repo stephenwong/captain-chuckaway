@@ -10,7 +10,7 @@ func _init() -> void:
 	var player: String = OS.get_environment("PLAYER")
 	Game.with_treasure = OS.get_environment("TREASURE") != "0"
 	if OS.has_environment("TAPS"):
-		Game.TAPS = int(OS.get_environment("TAPS"))
+		Game.taps = int(OS.get_environment("TAPS"))
 	if OS.has_environment("LAYERS"):
 		Pile.treasure_layers.assign(Array(OS.get_environment("LAYERS").split(",")).map(func(layer: String) -> int: return int(layer)))
 	if OS.has_environment("BEAM"):
@@ -38,7 +38,7 @@ func _init() -> void:
 			and game.pile.balls().all(func(ball: Core) -> bool: return _is_at_hatch(ball.position))
 		print("R|%d|%d|%s|%d|%d|%d|%d" % [
 			int(game.run.won), int(game.run.treasure_saved), game.left[0] if game.left else "none",
-			Game.TAPS - game.run.taps_left, int(low), int(game.state != Game.State.OVER), int("flushed" in game.left)
+			Game.taps - game.run.taps_left, int(low), int(game.state != Game.State.OVER), int("flushed" in game.left)
 		])
 		game.free()
 	quit()

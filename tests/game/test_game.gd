@@ -5,14 +5,14 @@ extends PlayTest
 func test_a_tap_uses_exactly_one_tap_even_when_repeated() -> void:
 	await _wait_for_turn()
 	assert_eq(game.state, Game.State.READY)
-	assert_eq(game.run.taps_left, Game.TAPS)
+	assert_eq(game.run.taps_left, Game.taps)
 	var before: int = game.pile.pieces().size()
 	var group: Array = game.groups[0]
 	game.tap(group)
 	game.tap(group)
 	game.tap(game.groups[-1])
 	await _wait_for_turn()
-	assert_eq(game.run.taps_left, Game.TAPS - 1)
+	assert_eq(game.run.taps_left, Game.taps - 1)
 	assert_lte(game.pile.pieces().size(), before - group.size())
 
 
@@ -24,7 +24,7 @@ func test_a_finger_lights_a_group_and_lifting_implodes_it() -> void:
 	assert_eq(game.state, Game.State.READY, "nothing goes off until the finger lifts")
 	_touch(at, false)
 	assert_eq(game.state, Game.State.IMPLODING)
-	assert_eq(game.run.taps_left, Game.TAPS - 1)
+	assert_eq(game.run.taps_left, Game.taps - 1)
 
 
 func test_pressing_a_group_points_an_arrow_the_way_the_core_is_pulled() -> void:
@@ -75,7 +75,7 @@ func test_a_drag_turns_the_view_and_never_taps() -> void:
 	assert_eq(_count(JunkBody.Look.CHOSEN), 0)
 	_touch(at, false)
 	assert_eq(game.state, Game.State.READY)
-	assert_eq(game.run.taps_left, Game.TAPS)
+	assert_eq(game.run.taps_left, Game.taps)
 
 
 func test_a_second_finger_is_ignored() -> void:
@@ -84,9 +84,9 @@ func test_a_second_finger_is_ignored() -> void:
 	_touch(Vector2(5, 900), true)
 	_touch(at, true, 1)
 	_touch(at, false, 1)
-	assert_eq(game.run.taps_left, Game.TAPS)
+	assert_eq(game.run.taps_left, Game.taps)
 	_touch(Vector2(5, 900), false)
-	assert_eq(game.run.taps_left, Game.TAPS)
+	assert_eq(game.run.taps_left, Game.taps)
 
 
 func test_tapping_dull_junk_explains_and_costs_nothing() -> void:
@@ -94,7 +94,7 @@ func test_tapping_dull_junk_explains_and_costs_nothing() -> void:
 	var at: Vector2 = _find_on_screen(false)
 	_touch(at, true)
 	_touch(at, false)
-	assert_eq(game.run.taps_left, Game.TAPS)
+	assert_eq(game.run.taps_left, Game.taps)
 	assert_string_contains((game.get_node("%Message") as Label).text, "You need 3 touching!")
 
 
@@ -104,7 +104,7 @@ func test_the_open_menu_blocks_taps() -> void:
 	press(game, "%OpenMenu")
 	await wait_process_frames(2)
 	tap(game, at)
-	assert_eq(game.run.taps_left, Game.TAPS)
+	assert_eq(game.run.taps_left, Game.taps)
 
 
 func test_the_open_menu_stops_the_game_until_it_closes() -> void:
@@ -150,7 +150,7 @@ func test_random_play_always_finishes() -> void:
 		await _play_until_over()
 		assert_eq(game.state, Game.State.OVER)
 		assert_true(game.run.is_over())
-		assert_between(game.run.taps_left, 0, Game.TAPS)
+		assert_between(game.run.taps_left, 0, Game.taps)
 
 
 func test_a_core_falling_after_the_last_tap_still_wins() -> void:

@@ -273,7 +273,7 @@ def room(s):
 
 def box(s):
     """the empty wooden box that the old cores were thrown out in. It stands in front of Pip's boots"""
-    a = len(s.objects); A = K.at(-.535, .16, 0) @ K.turn(6, 'Z'); w, d, h = .5, .25, .3; p = 'plank'
+    a = len(s.objects); A = K.at(-.535, .16, 0) @ K.turn(6, 'Z'); w, d = .5, .25; p = 'plank'
     s.box((0, 0, .03), (w - .03, d - .03, .04), '#8a5228', p, .008, A)
     for z, c in ((.085, '#c98446'), (.225, '#d4904e')):
         s.box((0, -d / 2, z), (w, .024, .132), c, p, .01, A); s.box((0, d / 2, z), (w, .024, .132), '#a8662f', p, .01, A)

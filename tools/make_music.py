@@ -17,7 +17,7 @@ import numpy as np
 import soundfile
 
 import instruments as band
-from mixer import RATE, Song, chord, loudness, mix, number, read_line, true_peak
+from mixer import RATE, Song, chord, loudness, mix, read_line, true_peak
 
 OUT = Path(__file__).resolve().parent.parent / "game" / "audio" / "music"
 

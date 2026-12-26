@@ -30,7 +30,7 @@ func _wait_for_turn() -> void:
 
 
 func _play_until_over() -> void:
-	for turn: int in Game.TAPS + 1:
+	for turn: int in Game.taps + 1:
 		Engine.time_scale = 4.0
 		await _wait_for_turn()
 		if game.state == Game.State.OVER:

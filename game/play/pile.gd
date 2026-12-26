@@ -88,7 +88,9 @@ func _swap_in_treasure(pile_seed: int) -> void:
 	add_child(beam)
 	var spots: Array[JunkBody] = pieces().filter(func(body: JunkBody) -> bool:
 		var layer: int = roundi((body.position.y - 0.7) / _LAYER_GAP)
-		return layer in treasure_layers and (-1.0 < body.position.x * side and body.position.x * side < 0.0 if treasure_in_middle else body.position.x * side < -1.0) and absf(body.position.z) < 1.0)
+		var across: float = body.position.x * side
+		var is_there: bool = -1.0 < across and across < 0.0 if treasure_in_middle else across < -1.0
+		return layer in treasure_layers and is_there and absf(body.position.z) < 1.0)
 	var old: JunkBody = spots[dice.randi_range(0, spots.size() - 1)]
 	var reach: float = Hold.HALF_WIDTH - Core.RADIUS - 0.05
 	treasure = Treasure.new()

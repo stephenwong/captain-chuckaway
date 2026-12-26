@@ -318,7 +318,8 @@ func test_a_finished_model_closes_its_eyes_while_it_breathes() -> void:
 		for i: int in bones.get_bone_count():
 			var bone: String = bones.get_bone_name(i)
 			if bone.begins_with("lid"):
-				assert_gt(rad_to_deg(bones.get_bone_pose_rotation(i).angle_to(bones.get_bone_rest(i).basis.get_rotation_quaternion())), 35.0, "%s: %s" % [who, bone])
+				var resting: Quaternion = bones.get_bone_rest(i).basis.get_rotation_quaternion()
+				assert_gt(rad_to_deg(bones.get_bone_pose_rotation(i).angle_to(resting)), 35.0, "%s: %s" % [who, bone])
 			elif bone in blinking:
 				# Clause's eyes are lights, which flatten instead.
 				var size: Vector3 = bones.get_bone_pose_scale(i)

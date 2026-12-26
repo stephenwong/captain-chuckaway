@@ -450,7 +450,6 @@ def line(notes, kind):
     for start, length, _, _ in notes:
         a, b = int(start * RATE), min(count, int((start + length) * RATE))
         held[a:b] = np.clip((np.arange(b - a) / RATE - 0.16) / 0.28, 0, 1)
-    t = np.arange(count) / RATE
     speed = 5.6 if kind == "whistle" else 5.9
     wobble = np.sin(TAU * np.cumsum(speed + 0.35 * smooth_noise(count, 2)) / RATE)
     deep = 0.22 if kind == "whistle" else 0.42

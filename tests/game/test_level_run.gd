@@ -1,6 +1,7 @@
 extends GutTest
 ## Taps, chains, stars, winning and losing, with no physics.
 
+# gdlint-ignore-next-line constant-name
 const Next = LevelRun.Next
 
 

@@ -3,7 +3,6 @@
 It makes hull_0 (evening light) and hull_1 (portholes, headlight and the name sign lit). The rooms stay clear.
 """
 import math
-import os
 
 import kit as K
 import numpy as np
@@ -212,7 +211,7 @@ def lights(s):
 
 def finish(a):
     """clears the room openings exactly, and draws the captain's dark outline round the ship"""
-    n = a.shape[1]; L, R, B, T = K.ROOMS['hull'][:4]; px = n / (R - L); up = 3; h = a.shape[0]
+    n = a.shape[1]; L, R, _, T = K.ROOMS['hull'][:4]; px = n / (R - L); up = 3; h = a.shape[0]
     X, Z = np.meshgrid(L + (np.arange(n * up) + .5) / px / up, T - (np.arange(h * up) + .5) / px / up); d = opening(X, Z)
     clear = np.clip(d * px * up + .5, 0, 1).reshape(h, up, n, up).mean((1, 3)); im = K.develop(a, .16); im[..., 3] *= clear
     solid = ndi.binary_fill_holes(im[..., 3] > .5); far = ndi.distance_transform_edt(~solid); ink = np.clip(.02 * px - far + .5, 0, 1) * np.where(d[up // 2::up, up // 2::up] < 0, 0, 1)

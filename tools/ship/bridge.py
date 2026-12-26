@@ -255,7 +255,7 @@ def chair(s):
     """a throne fit for a much larger captain, and the little steps he needs to get into it"""
     A = K.at(CHAIR, 1.21, s.B) @ K.turn(-9, 'Z') @ K.Matrix.Diagonal((1, 1, .86, 1)); h = .013 if s.draft else .007; lit, dark = K.hexc('#c8142e'), K.hexc('#4c0616')
     g = K.Grid((-.40, -.10, .36), (.40, .34, 1.22), h); w, top, r = .27, 1.13, .2; lean = g.Y - (g.Z - .4) * .13
-    qx, qz = np.abs(g.X) - (w - r), g.Z - (top - r); d = np.hypot(np.maximum(qx, 0), np.maximum(qz, 0)) + np.minimum(np.maximum(qx, qz), 0) - r; q = np.maximum(d, np.abs(lean - .1) - .02)
+    qx, qz = np.abs(g.X) - (w - r), g.Z - (top - r); d = np.hypot(np.maximum(qx, 0), np.maximum(qz, 0)) + np.minimum(np.maximum(qx, qz), 0) - r
     v = np.hypot(np.maximum(d + .05, 0), np.maximum(np.abs(lean - .1) - .035, 0)) - .05; u, t = g.X / .135, (g.Z - .47) / .125
     but = [((i - (j % 2) * .5) * .135, .47 + j * .125) for j in range(5) for i in (-1, 0, 1, 2) if abs((i - (j % 2) * .5) * .135) < .2 and not (j == 4 and abs((i - (j % 2) * .5)) > .6)]
     line = np.minimum(np.abs((u + t / 2) - np.round(u + t / 2)), np.abs((u - t / 2) - np.round(u - t / 2))); front = lean < .1
@@ -272,7 +272,7 @@ def chair(s):
     s.box((0, -.09, .47), (.50, .44, .14), '#c8142e', 'velvet', .06, A); s.box((0, -.08, .37), (.68, .46, .07), GOLD, 'gold', .025, A)
     s.turned([(.10, .335), (.07, .30), (.06, .22), (.085, .18), (.10, .14), (.24, .08), (.27, .05), (.27, 0)][::-1], GOLD, 'gold', A)
     # a lumpy cushion, because it is still not comfortable
-    g = K.Grid((-.24, -.12, -.24), (.24, .12, .24), h); q = np.maximum(np.abs(g.X), np.abs(g.Z)); s.sculpt((np.hypot(np.maximum(K.smax(np.abs(g.X), np.abs(g.Z), .05) - .10 - .02 * (np.abs(g.X) + np.abs(g.Z)), 0), g.Y * 1.05) - .055).astype(np.float32), g, K.hexc('#ffbf2e'), 'fabric', A @ K.at(.04, -.07, .665) @ K.turn(-24, 'X') @ K.turn(12, 'Y'))        # its star
+    g = K.Grid((-.24, -.12, -.24), (.24, .12, .24), h); s.sculpt((np.hypot(np.maximum(K.smax(np.abs(g.X), np.abs(g.Z), .05) - .10 - .02 * (np.abs(g.X) + np.abs(g.Z)), 0), g.Y * 1.05) - .055).astype(np.float32), g, K.hexc('#ffbf2e'), 'fabric', A @ K.at(.04, -.07, .665) @ K.turn(-24, 'X') @ K.turn(12, 'Y'))        # its star
     s.plate(K.star(.085), BLUE, A @ K.at(.04, -.07, .665) @ K.turn(66, 'X') @ K.turn(-12, 'Z') @ K.at(0, 0, .046), 'fabric', .014, .006)
     B = K.at(CHAIR + .085, .78, s.B) @ K.turn(-18, 'Z'); side = [(-.14, 0), (-.085, 0), (-.055, .04), (.055, .04), (.085, 0), (.14, 0), (.14, .185), (0, .185), (0, .085), (-.14, .085)]
     for x in (-.165, .135):
