@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 ## Date
 
@@ -25,4 +25,5 @@ The test phone can show up to 120 frames a second. Godot's default frame pacing 
 ## Consequences
 
 - **Less smooth than the phone could manage:** Quick scenes that used to pass 100 frames a second now stop at 60.
-- **Short test only:** The test app ran for about 70 seconds. The main game has not been measured with these settings, so a longer run is needed before this can be accepted.
+- **Measured in the main game:** On 2026-12-26 the test phone held 60 on the title, the ship and in Dump 1. In about ten minutes of running, it never reported slowing down for heat.
+- **Still unknown:** A long session of play and slower phones have not been measured.

@@ -26,14 +26,14 @@ This directory records the significant architectural, technical, and operational
 | [018-levels-and-saved-progress.md](018-levels-and-saved-progress.md) | Levels and Saved Progress | Proposed | 2026-12-25 |
 | [019-rename-the-game-to-captain-chuckaway.md](019-rename-the-game-to-captain-chuckaway.md) | Rename the Game to Captain Chuckaway | Accepted | 2026-12-25 |
 | [020-treasure-dumps-and-saved-stars.md](020-treasure-dumps-and-saved-stars.md) | Treasure, Numbered Dumps and Saved Stars | Proposed | 2026-12-25 |
-| [021-made-by-script-models-sounds-and-music.md](021-made-by-script-models-sounds-and-music.md) | Models, Sounds and Music Made by Scripts | Proposed | 2026-12-25 |
-| [022-a-livelier-camera.md](022-a-livelier-camera.md) | A Livelier Camera and a Moment of Slow Time | Proposed | 2026-12-25 |
-| [023-moving-crew-characters.md](023-moving-crew-characters.md) | Moving Crew Characters | Proposed | 2026-12-26 |
-| [024-the-ship-as-home.md](024-the-ship-as-home.md) | The Ship as Home | Proposed | 2026-12-26 |
-| [025-steady-60-frames-a-second.md](025-steady-60-frames-a-second.md) | A Steady 60 Frames a Second on Android | Proposed | 2026-12-26 |
-| [026-graphics-levels.md](026-graphics-levels.md) | Graphics Levels | Proposed | 2026-12-26 |
+| [021-made-by-script-models-sounds-and-music.md](021-made-by-script-models-sounds-and-music.md) | Models, Sounds and Music Made by Scripts | Accepted | 2026-12-25 |
+| [022-a-livelier-camera.md](022-a-livelier-camera.md) | A Livelier Camera and a Moment of Slow Time | Accepted | 2026-12-25 |
+| [023-moving-crew-characters.md](023-moving-crew-characters.md) | Moving Crew Characters | Accepted | 2026-12-26 |
+| [024-the-ship-as-home.md](024-the-ship-as-home.md) | The Ship as Home | Accepted | 2026-12-26 |
+| [025-steady-60-frames-a-second.md](025-steady-60-frames-a-second.md) | A Steady 60 Frames a Second on Android | Accepted | 2026-12-26 |
+| [026-graphics-levels.md](026-graphics-levels.md) | Graphics Levels | Accepted | 2026-12-26 |
 | [027-folders-by-feature.md](027-folders-by-feature.md) | Folders by Feature | Accepted | 2026-12-26 |
-| [028-quick-checks-with-ruff-and-a-gdscript-linter.md](028-quick-checks-with-ruff-and-a-gdscript-linter.md) | Quick Checks with Ruff and a GDScript Linter | Proposed | 2026-12-26 |
+| [028-quick-checks-with-ruff-and-a-gdscript-linter.md](028-quick-checks-with-ruff-and-a-gdscript-linter.md) | Quick Checks with Ruff and a GDScript Linter | Accepted | 2026-12-26 |
 
 Start new records from [000-template.md](000-template.md).
 
