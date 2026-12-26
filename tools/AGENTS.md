@@ -10,6 +10,7 @@ These scripts make the game's art, sound and music. They are only needed to chan
 
 - **Sound effects:** `uv run tools/sound/make_sfx.py`, then check them with `tools/sound/measure.py`.
 - **Music:** `tools/make_music.py`. **Junk models:** `tools/make_junk.py`, which needs a Python with Blender (`bpy`).
+- **Title letters:** `tools/make_logo.py`, which needs Blender's Python too.
 - **Captain portraits:** `tools/make_captain.py`, which needs Blender's Python too.
 - **Pip, Clause and the moving crew:** the `make_` scripts in `tools/crew/`. `make_captain_model.py` makes the captain's moving model, and `crew_kit.py` and `crew_bake.py` hold the shared tools. After drawing a portrait of Pip or Clause again, run `tools/crew/slim.py` on it, because the game loads the `.webp` files.
 - **Ship and rooms:** one script for each room in `tools/ship/`, plus `hull.py`. The top of `kit.py` explains how to run them.

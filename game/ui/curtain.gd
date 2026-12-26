@@ -2,7 +2,7 @@ class_name Curtain
 extends CanvasLayer
 ## A hatch of chunky blades that shuts over the screen while one scene is swapped for another.
 
-const GAME: String = "res://game/game.tscn"
+const GAME: String = "res://game/play/game.tscn"
 const TITLE: String = "res://game/title/title.tscn"
 const SHIP: String = "res://game/ship/ship.tscn"
 

@@ -14,7 +14,7 @@ var _chat: Dictionary = {
 
 func _make_talk() -> CaptainTalk:
 	var talk := CaptainTalk.new()
-	talk.theme = preload("res://game/ui/theme.tres")
+	talk.theme = preload("res://game/ui/theme/theme.tres")
 	talk.size = Vector2(980, 400)
 	add_child_autofree(talk)
 	return talk

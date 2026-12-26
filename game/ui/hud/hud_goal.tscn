@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/hud/hud_goal.gd" id="script"]
+[ext_resource type="Texture2D" path="res://game/ui/icons/hud_icon_socket.svg" id="socket"]
+
+[node name="Goal" type="HBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 14
+script = ExtResource("script")
+
+[node name="Star" type="TextureRect" parent="."]
+texture_filter = 4
+custom_minimum_size = Vector2(62, 62)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("socket")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 40
+
+[node name="Picture" type="TextureRect" parent="."]
+texture_filter = 4
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

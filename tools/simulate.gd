@@ -26,7 +26,7 @@ func _init() -> void:
 	for number: int in int(OS.get_environment("RUNS")):
 		Game.pile_seed = int(OS.get_environment("SEED")) * 100 + number + 1
 		seed(Game.pile_seed)
-		var game: Game = (load("res://game/game.tscn") as PackedScene).instantiate()
+		var game: Game = (load("res://game/play/game.tscn") as PackedScene).instantiate()
 		root.add_child(game)
 		var frames: int = 0
 		while game.state != Game.State.OVER and frames < _FRAME_LIMIT:

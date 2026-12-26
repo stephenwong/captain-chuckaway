@@ -22,11 +22,14 @@ Needs Godot 4.8 on the PATH as `godot`, and Python 3.
 
 ## Where Things Are
 
-- **Rule of thumb:** Everything for one feature sits together, so a scene, its script, shaders and pictures share a folder. Plain rules stay apart from nodes (ADR 008, repository layout and rules split).
+- **Rule of thumb:** Everything for one feature sits together, so a scene, its script, shaders and pictures share a folder (ADR 027, folders by feature). Plain rules stay apart from nodes (ADR 008, repository layout and rules split).
+- **Shared by several places:** It goes in the closest folder above them.
 
 | Folder | What it holds |
 | :--- | :--- |
-| `game/` | The pile screen (`game.tscn`), the things in a pile, and two files the whole app uses: `settings.gd` (saved choices and stars) and `graphics.gd` (everything that differs between Low, Medium and High, ADR 026, graphics levels) |
+| `game/` | Only what every screen uses: `settings.gd` (saved choices and stars) and `graphics.gd` (everything that differs between Low, Medium and High, ADR 026, graphics levels) |
+| `game/play/` | The pile screen: `game.tscn`, the turns, the pile, the camera, and `effects.gd`, which decides when effects play |
+| `game/pieces/` | Things in a pile: junk, core, golden toilet and rescue beam |
 | `game/rules/` | Plain logic and words with no nodes: groups, pulls, stars, the dumps, `story.gd` (chats on the ship) and `crew_lines.gd` (short lines around a dump) |
 | `game/junk/` | One `.tres` file for each kind of junk. Every one in the folder joins the game |
 | `game/ship/` | The home screen and its rooms (ADR 024, the ship as home) |
@@ -34,8 +37,8 @@ Needs Godot 4.8 on the PATH as `godot`, and Python 3.
 | `game/crew/` | The moving characters (ADR 023, moving crew characters) |
 | `game/heroes/` | Models and paints of the core, golden toilet and rescue pod |
 | `game/world/` | What stands behind and around the pile: sky, hold and hatch |
-| `game/fx/` | Blasts, dust and other effects. `game/effects.gd` decides when they play |
-| `game/ui/` | Buttons, panels, bubbles, the results card, and `curtain.gd`, which swaps scenes |
+| `game/fx/` | Blasts, dust and other effects |
+| `game/ui/` | Shared parts such as buttons, and `curtain.gd`, which swaps scenes. `hud/` is for during a dump, `results/` for after it, `menus/` for panels, `talk/` for speech bubbles, and `icons/` and `theme/` serve them all |
 | `game/audio/` | Sound and music, all played through `sound.gd` |
 | `tests/` | Document checks in Python, with the game's own tests in `tests/game/` |
 | `tools/` | Scripts that make the art, sound and music, plus `windows.sh` and `simulate.sh` |

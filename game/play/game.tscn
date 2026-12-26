@@ -1,0 +1,823 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ui/talk/captain_talk.gd" id="captain_talk"]
+[ext_resource type="Script" path="res://game/play/game.gd" id="game"]
+[ext_resource type="Script" path="res://game/play/hold.gd" id="hold"]
+[ext_resource type="Script" path="res://game/play/pile.gd" id="pile"]
+[ext_resource type="Script" path="res://game/play/implosion.gd" id="implosion"]
+[ext_resource type="Script" path="res://game/play/view_camera.gd" id="view_camera"]
+[ext_resource type="Script" path="res://game/play/effects.gd" id="effects"]
+[ext_resource type="Script" path="res://game/play/finale.gd" id="finale"]
+[ext_resource type="Script" path="res://game/ui/hud/hud.gd" id="hud"]
+[ext_resource type="Script" path="res://game/play/pull_arrow.gd" id="pull_arrow"]
+[ext_resource type="Script" path="res://game/world/backdrop.gd" id="backdrop"]
+[ext_resource type="Script" path="res://game/ui/toy_button.gd" id="toy_button"]
+[ext_resource type="Theme" path="res://game/ui/theme/theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://game/ui/icons/hud_icon_core.svg" id="icon_core"]
+[ext_resource type="Texture2D" path="res://game/ui/icons/hud_icon_taps.svg" id="icon_taps"]
+[ext_resource type="Texture2D" path="res://game/ui/icons/hud_icon_golden_toilet.svg" id="icon_golden_toilet"]
+[ext_resource type="Texture2D" path="res://game/ui/icons/hud_icon_pause.svg" id="icon_pause"]
+[ext_resource type="Texture2D" path="res://game/ui/icons/hud_icon_play.svg" id="icon_play"]
+[ext_resource type="Texture2D" path="res://game/ui/icons/hud_icon_replay.svg" id="icon_replay"]
+[ext_resource type="Texture2D" path="res://game/ui/icons/hud_icon_home.svg" id="icon_home"]
+[ext_resource type="Texture2D" path="res://game/ui/icons/hud_icon_gear.svg" id="icon_gear"]
+[ext_resource type="Texture2D" path="res://game/ui/hud/hud_splat.svg" id="splat"]
+[ext_resource type="Script" path="res://game/ui/hud_pop_text.gd" id="hud_pop_text"]
+[ext_resource type="Script" path="res://game/ui/hud/hud_taps_card.gd" id="hud_taps_card"]
+[ext_resource type="Script" path="res://game/ui/hud/hud_group_pill.gd" id="hud_group_pill"]
+[ext_resource type="Script" path="res://game/ui/hud/hud_banner.gd" id="hud_banner"]
+[ext_resource type="Script" path="res://game/ui/hud/hud_help.gd" id="hud_help"]
+[ext_resource type="Script" path="res://game/ui/results/hud_rays.gd" id="hud_rays"]
+[ext_resource type="Script" path="res://game/ui/hud_confetti.gd" id="hud_confetti"]
+[ext_resource type="Script" path="res://game/ui/hud/hud_snow.gd" id="hud_snow"]
+[ext_resource type="Texture2D" path="res://game/ui/hud/hud_snow_small.svg" id="snow_small"]
+[ext_resource type="Texture2D" path="res://game/ui/hud/hud_snow_wide.svg" id="snow_wide"]
+[ext_resource type="Script" path="res://game/ui/results/result_card.gd" id="result_card"]
+[ext_resource type="Script" path="res://game/ui/results/result_picture.gd" id="result_picture"]
+[ext_resource type="Shader" path="res://game/ui/hud_pop_text.gdshader" id="pop_shader"]
+[ext_resource type="FontFile" path="res://game/fonts/lilita-one.ttf" id="loud"]
+[ext_resource type="PackedScene" path="res://game/ui/hud/hud_goal.tscn" id="hud_goal"]
+[ext_resource type="PackedScene" path="res://game/ui/results/result_star.tscn" id="result_star"]
+[ext_resource type="PackedScene" path="res://game/ui/results/result_stat.tscn" id="result_stat"]
+[ext_resource type="PackedScene" path="res://game/ui/menus/settings_panel.tscn" id="settings_panel"]
+[ext_resource type="Texture2D" path="res://game/ui/captain/proud.png" id="captain_proud"]
+
+[sub_resource type="ShaderMaterial" id="pop_material"]
+shader = ExtResource("pop_shader")
+
+[node name="Game" type="Node3D"]
+script = ExtResource("game")
+
+[node name="Backdrop" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("backdrop")
+
+[node name="Hold" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("hold")
+
+[node name="Pile" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("pile")
+
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("view_camera")
+
+[node name="PullArrow" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("pull_arrow")
+
+[node name="TreasureArrow" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("pull_arrow")
+colour = Color(1, 0.76, 0.1, 0.95)
+
+[node name="Effects" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("effects")
+
+[node name="Implosion" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("implosion")
+
+[node name="Finale" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("finale")
+
+[node name="Hud" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("hud")
+
+[node name="Help" type="Control" parent="Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture_filter = 4
+script = ExtResource("hud_help")
+
+[node name="HelpFace" type="TextureRect" parent="Hud/Help"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -450.0
+offset_top = -850.0
+offset_right = -80.0
+offset_bottom = -480.0
+mouse_filter = 2
+texture = ExtResource("captain_proud")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HelpPill" type="PanelContainer" parent="Hud/Help"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -430.0
+offset_top = -510.0
+offset_right = 430.0
+offset_bottom = -340.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"HudPaper"
+
+[node name="Words" type="Label" parent="Hud/Help/HelpPill"]
+layout_mode = 2
+theme_type_variation = &"DarkLabel"
+theme_override_font_sizes/font_size = 50
+text = "Tap 3 or more matching
+pieces that touch"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Intro" type="VBoxContainer" parent="Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -430.0
+offset_top = -230.0
+offset_right = 430.0
+offset_bottom = -230.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = -30
+
+[node name="Face" type="TextureRect" parent="Hud/Intro"]
+texture_filter = 4
+custom_minimum_size = Vector2(340, 340)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Pill" type="PanelContainer" parent="Hud/Intro"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPaper"
+
+[node name="Words" type="Label" parent="Hud/Intro/Pill"]
+layout_mode = 2
+theme_type_variation = &"DarkLabel"
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Margins" type="MarginContainer" parent="Hud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 30
+
+[node name="Play" type="VBoxContainer" parent="Hud/Margins"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Top" type="HBoxContainer" parent="Hud/Margins/Play"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="TapsCard" type="PanelContainer" parent="Hud/Margins/Play/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(236, 256)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPaper"
+script = ExtResource("hud_taps_card")
+
+[node name="Rows" type="VBoxContainer" parent="Hud/Margins/Play/Top/TapsCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -22
+alignment = 1
+
+[node name="Taps" type="Label" parent="Hud/Margins/Play/Top/TapsCard/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DarkLabel"
+theme_override_fonts/font = ExtResource("loud")
+theme_override_font_sizes/font_size = 160
+horizontal_alignment = 1
+
+[node name="TapsWords" type="Label" parent="Hud/Margins/Play/Top/TapsCard/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DarkLabel"
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+
+[node name="Snow" type="Control" parent="Hud/Margins/Play/Top/TapsCard"]
+texture_filter = 4
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("hud_snow")
+picture = ExtResource("snow_small")
+
+[node name="Goals" type="PanelContainer" parent="Hud/Margins/Play/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"HudGlass"
+
+[node name="Rows" type="VBoxContainer" parent="Hud/Margins/Play/Top/Goals"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="CoreGoal" parent="Hud/Margins/Play/Top/Goals/Rows" instance=ExtResource("hud_goal")]
+unique_name_in_owner = true
+layout_mode = 2
+words = "Get the core out"
+picture = ExtResource("icon_core")
+
+[node name="TapsGoal" parent="Hud/Margins/Play/Top/Goals/Rows" instance=ExtResource("hud_goal")]
+unique_name_in_owner = true
+layout_mode = 2
+words = "Finish with 3 taps left"
+picture = ExtResource("icon_taps")
+
+[node name="ToiletGoal" parent="Hud/Margins/Play/Top/Goals/Rows" instance=ExtResource("hud_goal")]
+unique_name_in_owner = true
+layout_mode = 2
+words = "Save the golden toilet"
+picture = ExtResource("icon_golden_toilet")
+
+[node name="Snow" type="Control" parent="Hud/Margins/Play/Top/Goals"]
+texture_filter = 4
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("hud_snow")
+picture = ExtResource("snow_wide")
+
+[node name="OpenMenu" type="Button" parent="Hud/Margins/Play/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(134, 148)
+layout_mode = 2
+theme_type_variation = &"RoundButton"
+size_flags_vertical = 0
+texture_filter = 4
+theme_override_constants/icon_max_width = 62
+icon = ExtResource("icon_pause")
+icon_alignment = 1
+script = ExtResource("toy_button")
+
+[node name="GroupSlot" type="CenterContainer" parent="Hud/Margins/Play"]
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="GroupPill" type="PanelContainer" parent="Hud/Margins/Play/GroupSlot"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPaper"
+script = ExtResource("hud_group_pill")
+
+[node name="Row" type="HBoxContainer" parent="Hud/Margins/Play/GroupSlot/GroupPill"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Picture" type="TextureRect" parent="Hud/Margins/Play/GroupSlot/GroupPill/Row"]
+texture_filter = 4
+custom_minimum_size = Vector2(76, 76)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Hud/Margins/Play/GroupSlot/GroupPill/Row"]
+layout_mode = 2
+theme_type_variation = &"DarkLabel"
+theme_override_fonts/font = ExtResource("loud")
+theme_override_font_sizes/font_size = 84
+
+[node name="Words" type="Label" parent="Hud/Margins/Play/GroupSlot/GroupPill/Row"]
+layout_mode = 2
+theme_type_variation = &"DarkLabel"
+theme_override_font_sizes/font_size = 54
+
+[node name="Space" type="Control" parent="Hud/Margins/Play"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="MessagePill" type="PanelContainer" parent="Hud/Margins/Play"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"HudGlass"
+
+[node name="Message" type="Label" parent="Hud/Margins/Play/MessagePill"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="Leave" type="Button" parent="Hud/Margins/Play"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(560, 150)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"HudGoButton"
+text = "Leave without the toilet"
+script = ExtResource("toy_button")
+
+[node name="DumpTitle" type="VBoxContainer" parent="Hud/Margins/Play"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -14
+
+[node name="DumpNumber" type="Label" parent="Hud/Margins/Play/DumpTitle"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_colors/font_color = Color(0.83, 0.87, 1, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+
+[node name="DumpName" type="Label" parent="Hud/Margins/Play/DumpTitle"]
+unique_name_in_owner = true
+material = SubResource("pop_material")
+layout_mode = 2
+theme_type_variation = &"LoudLabel"
+theme_override_font_sizes/font_size = 88
+horizontal_alignment = 1
+script = ExtResource("hud_pop_text")
+lean = 0.02
+
+[node name="Sparks" type="Control" parent="Hud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("hud_confetti")
+
+[node name="Banner" type="Control" parent="Hud"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 300.0
+mouse_filter = 2
+script = ExtResource("hud_banner")
+
+[node name="BannerSplat" type="TextureRect" parent="Hud/Banner"]
+unique_name_in_owner = true
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -430.0
+offset_top = -50.0
+offset_right = 430.0
+offset_bottom = 330.0
+mouse_filter = 2
+texture = ExtResource("splat")
+expand_mode = 1
+
+[node name="BannerTitle" type="Label" parent="Hud/Banner"]
+unique_name_in_owner = true
+material = SubResource("pop_material")
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 260.0
+theme_type_variation = &"LoudLabel"
+horizontal_alignment = 1
+script = ExtResource("hud_pop_text")
+
+[node name="BannerPill" type="PanelContainer" parent="Hud/Banner"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 268.0
+offset_bottom = 356.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"HudPaper"
+
+[node name="BannerReason" type="Label" parent="Hud/Banner/BannerPill"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DarkLabel"
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+
+[node name="Menu" type="ColorRect" parent="Hud"]
+process_mode = 3
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.04, 0.12, 0.6)
+
+[node name="Centre" type="CenterContainer" parent="Hud/Menu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="MenuCard" type="VBoxContainer" parent="Hud/Menu/Centre"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -34
+
+[node name="MenuTitle" type="Label" parent="Hud/Menu/Centre/MenuCard"]
+unique_name_in_owner = true
+z_index = 1
+material = SubResource("pop_material")
+layout_mode = 2
+theme_type_variation = &"LoudLabel"
+theme_override_font_sizes/font_size = 150
+horizontal_alignment = 1
+script = ExtResource("hud_pop_text")
+
+[node name="Panel" type="PanelContainer" parent="Hud/Menu/Centre/MenuCard"]
+theme_type_variation = &"HudPaper"
+custom_minimum_size = Vector2(800, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="Hud/Menu/Centre/MenuCard/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 26
+
+[node name="Gap" type="Control" parent="Hud/Menu/Centre/MenuCard/Panel/Rows"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CloseMenu" type="Button" parent="Hud/Menu/Centre/MenuCard/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+text = "Resume"
+theme_type_variation = &"HudGoButton"
+script = ExtResource("toy_button")
+
+[node name="Icon" type="TextureRect" parent="Hud/Menu/Centre/MenuCard/Panel/Rows/CloseMenu"]
+modulate = Color(0.075, 0.1, 0.2, 1)
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 44.0
+offset_top = -42.0
+offset_right = 116.0
+offset_bottom = 30.0
+mouse_filter = 2
+texture = ExtResource("icon_play")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Replay" type="Button" parent="Hud/Menu/Centre/MenuCard/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+theme_type_variation = &"HudButton"
+text = "Same pile again"
+script = ExtResource("toy_button")
+
+[node name="Icon" type="TextureRect" parent="Hud/Menu/Centre/MenuCard/Panel/Rows/Replay"]
+modulate = Color(1, 0.957, 0.875, 1)
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 44.0
+offset_top = -42.0
+offset_right = 116.0
+offset_bottom = 30.0
+mouse_filter = 2
+texture = ExtResource("icon_replay")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="OpenSettings" type="Button" parent="Hud/Menu/Centre/MenuCard/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+theme_type_variation = &"HudButton"
+text = "Settings"
+script = ExtResource("toy_button")
+
+[node name="Icon" type="TextureRect" parent="Hud/Menu/Centre/MenuCard/Panel/Rows/OpenSettings"]
+modulate = Color(1, 0.957, 0.875, 1)
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 44.0
+offset_top = -42.0
+offset_right = 116.0
+offset_bottom = 30.0
+mouse_filter = 2
+texture = ExtResource("icon_gear")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Home" type="Button" parent="Hud/Menu/Centre/MenuCard/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+theme_type_variation = &"HudButton"
+text = "Home"
+script = ExtResource("toy_button")
+
+[node name="Icon" type="TextureRect" parent="Hud/Menu/Centre/MenuCard/Panel/Rows/Home"]
+modulate = Color(1, 0.957, 0.875, 1)
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 44.0
+offset_top = -42.0
+offset_right = 116.0
+offset_bottom = 30.0
+mouse_filter = 2
+texture = ExtResource("icon_home")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SettingsPanel" parent="Hud" instance=ExtResource("settings_panel")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="Result" type="ColorRect" parent="Hud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.04, 0.12, 0.6)
+script = ExtResource("result_card")
+
+[node name="ResultTalk" type="Control" parent="Hud/Result"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 50.0
+offset_top = -400.0
+offset_right = -50.0
+offset_bottom = -20.0
+mouse_filter = 2
+script = ExtResource("captain_talk")
+mood = &"smug"
+font_size = 44
+sink = 20.0
+
+[node name="ResultCentre" type="CenterContainer" parent="Hud/Result"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -200.0
+mouse_filter = 2
+
+[node name="Card" type="VBoxContainer" parent="Hud/Result/ResultCentre"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -40
+
+[node name="ResultPicture" type="Control" parent="Hud/Result/ResultCentre/Card"]
+unique_name_in_owner = true
+texture_filter = 4
+custom_minimum_size = Vector2(0, 270)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("result_picture")
+
+[node name="ResultRays" type="Control" parent="Hud/Result/ResultCentre/Card/ResultPicture"]
+unique_name_in_owner = true
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -1300.0
+offset_top = -1300.0
+offset_right = 1300.0
+offset_bottom = 1300.0
+mouse_filter = 2
+script = ExtResource("hud_rays")
+
+[node name="ResultTitle" type="Label" parent="Hud/Result/ResultCentre/Card"]
+unique_name_in_owner = true
+z_index = 1
+material = SubResource("pop_material")
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+theme_type_variation = &"LoudLabel"
+theme_override_font_sizes/font_size = 190
+horizontal_alignment = 1
+script = ExtResource("hud_pop_text")
+
+[node name="Panel" type="PanelContainer" parent="Hud/Result/ResultCentre/Card"]
+custom_minimum_size = Vector2(960, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPaper"
+
+[node name="Rows" type="VBoxContainer" parent="Hud/Result/ResultCentre/Card/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 22
+
+[node name="Stars" type="HBoxContainer" parent="Hud/Result/ResultCentre/Card/Panel/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="StarCore" parent="Hud/Result/ResultCentre/Card/Panel/Rows/Stars" instance=ExtResource("result_star")]
+unique_name_in_owner = true
+layout_mode = 2
+words = "Core out"
+star_size = 220.0
+
+[node name="StarTaps" parent="Hud/Result/ResultCentre/Card/Panel/Rows/Stars" instance=ExtResource("result_star")]
+unique_name_in_owner = true
+layout_mode = 2
+words = "3 taps left"
+star_size = 270.0
+
+[node name="StarToilet" parent="Hud/Result/ResultCentre/Card/Panel/Rows/Stars" instance=ExtResource("result_star")]
+unique_name_in_owner = true
+layout_mode = 2
+words = "Toilet saved"
+star_size = 220.0
+
+[node name="ResultText" type="Label" parent="Hud/Result/ResultCentre/Card/Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DarkLabel"
+theme_override_font_sizes/font_size = 56
+horizontal_alignment = 1
+
+[node name="Stats" type="HBoxContainer" parent="Hud/Result/ResultCentre/Card/Panel/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="StatTaps" parent="Hud/Result/ResultCentre/Card/Panel/Rows/Stats" instance=ExtResource("result_stat")]
+unique_name_in_owner = true
+layout_mode = 2
+words = "taps left"
+
+[node name="StatChain" parent="Hud/Result/ResultCentre/Card/Panel/Rows/Stats" instance=ExtResource("result_stat")]
+unique_name_in_owner = true
+layout_mode = 2
+words = "best chain"
+before = "x"
+
+[node name="StatGroup" parent="Hud/Result/ResultCentre/Card/Panel/Rows/Stats" instance=ExtResource("result_stat")]
+unique_name_in_owner = true
+layout_mode = 2
+words = "biggest group"
+
+[node name="Next" type="Button" parent="Hud/Result/ResultCentre/Card/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+text = "Next pile"
+theme_type_variation = &"HudGoButton"
+script = ExtResource("toy_button")
+
+[node name="Icon" type="TextureRect" parent="Hud/Result/ResultCentre/Card/Panel/Rows/Next"]
+modulate = Color(0.075, 0.1, 0.2, 1)
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 44.0
+offset_top = -42.0
+offset_right = 116.0
+offset_bottom = 30.0
+mouse_filter = 2
+texture = ExtResource("icon_play")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ReplayAgain" type="Button" parent="Hud/Result/ResultCentre/Card/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+theme_type_variation = &"HudButton"
+text = "Same pile again"
+script = ExtResource("toy_button")
+
+[node name="Icon" type="TextureRect" parent="Hud/Result/ResultCentre/Card/Panel/Rows/ReplayAgain"]
+modulate = Color(1, 0.957, 0.875, 1)
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 44.0
+offset_top = -42.0
+offset_right = 116.0
+offset_bottom = 30.0
+mouse_filter = 2
+texture = ExtResource("icon_replay")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HomeAgain" type="Button" parent="Hud/Result/ResultCentre/Card/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+theme_type_variation = &"HudButton"
+text = "Home"
+script = ExtResource("toy_button")
+
+[node name="Icon" type="TextureRect" parent="Hud/Result/ResultCentre/Card/Panel/Rows/HomeAgain"]
+modulate = Color(1, 0.957, 0.875, 1)
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 44.0
+offset_top = -42.0
+offset_right = 116.0
+offset_bottom = 30.0
+mouse_filter = 2
+texture = ExtResource("icon_home")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ResultConfetti" type="Control" parent="Hud/Result"]
+unique_name_in_owner = true
+z_index = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("hud_confetti")

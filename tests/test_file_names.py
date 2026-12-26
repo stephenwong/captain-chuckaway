@@ -1,4 +1,4 @@
-"""Windows ignores wrong capital letters in a file name, but the phone does not, so look for them here."""
+"""Every file that the game names must exist. Windows forgives wrong capital letters, but the phone does not."""
 
 import re
 import subprocess
@@ -18,11 +18,12 @@ class FileNamesTest(unittest.TestCase):
         lower = {name.lower(): name for name in names}
         wrong = []
         for name in sorted(names):
-            if not name.endswith((".gd", ".tscn", ".tres", ".gdshader", ".godot")) or name.startswith("addons/"):
+            if not name.endswith((".gd", ".tscn", ".tres", ".gdshader", ".godot")) or name.startswith(("addons/", "prototypes/")):
                 continue
             for path in re.findall(r'"\*?res://([^"%]+\.\w+)"', (_ROOT / name).read_text()):
-                if path not in names and path.lower() in lower:
-                    wrong.append(f"{name} says {path}, but the file is {lower[path.lower()]}")
+                # The game's tests name files that are missing on purpose.
+                if path not in names and (path.lower() in lower or not name.startswith("tests/")):
+                    wrong.append(f"{name} says {path}, but the file is {lower.get(path.lower(), 'missing')}")
         self.assertEqual(wrong, [])
 
 

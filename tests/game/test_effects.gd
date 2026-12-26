@@ -13,7 +13,7 @@ func before_each() -> void:
 	Settings.vibration_on = false
 	Game.pile_seed = 1101
 	Game.with_treasure = false
-	game = (load("res://game/game.tscn") as PackedScene).instantiate()
+	game = (load("res://game/play/game.tscn") as PackedScene).instantiate()
 	add_child_autofree(game)
 
 

@@ -855,7 +855,7 @@ func test_the_rest_of_the_pile_steps_back_while_a_group_is_held() -> void:
 
 
 func _start_game() -> void:
-	game = (load("res://game/game.tscn") as PackedScene).instantiate()
+	game = (load("res://game/play/game.tscn") as PackedScene).instantiate()
 	add_child_autofree(game)
 	game.effects.vibrate = func(milliseconds: int) -> void: buzzes.append(milliseconds)
 

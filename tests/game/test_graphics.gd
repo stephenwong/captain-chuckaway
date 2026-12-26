@@ -2,7 +2,7 @@ extends GutTest
 ## The three graphics levels: what each one changes, where it shows, and what it must never touch.
 
 const _SCREENS: Array[String] = [Curtain.TITLE, Curtain.SHIP, Curtain.GAME]
-const _SETTINGS: PackedScene = preload("res://game/ui/settings_panel.tscn")
+const _SETTINGS: PackedScene = preload("res://game/ui/menus/settings_panel.tscn")
 const _LOW: Graphics.Level = Graphics.Level.LOW
 const _MEDIUM: Graphics.Level = Graphics.Level.MEDIUM
 const _HIGH: Graphics.Level = Graphics.Level.HIGH

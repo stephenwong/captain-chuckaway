@@ -1,10 +1,10 @@
 extends SceneTree
-## Builds game/ui/theme.tres and its shiny box pictures. Run: godot --headless --path . -s tools/make_theme.gd
+## Builds game/ui/theme/theme.tres and its shiny box pictures. Run: godot --headless --path . -s tools/make_theme.gd
 
 const INK := Color("131a33")
 const PAPER := Color("fff4df")
 const _STATES: Array[String] = ["", "_hover", "_pressed", "_focus", "_hover_pressed"]
-const _OUT: String = "res://game/ui/"
+const _OUT: String = "res://game/ui/theme/"
 ## The empty edge around each box picture, where its soft shadow is drawn.
 const _SHADOW: int = 14
 const _BOX: String = """<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">

@@ -28,5 +28,5 @@ ADR 016 (tap and look-around controls) set how one finger taps and turns the vie
 
 ## Consequences
 
-- **Tuning:** The exact times are in `game/view_camera.gd` and `game/effects.gd`, and can change without a new record.
+- **Tuning:** The exact times are in `game/play/view_camera.gd` and `game/play/effects.gd`, and can change without a new record.
 - **To watch:** If anyone feels queasy, remove the breathing first.

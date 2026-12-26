@@ -32,6 +32,7 @@ This directory records the significant architectural, technical, and operational
 | [024-the-ship-as-home.md](024-the-ship-as-home.md) | The Ship as Home | Proposed | 2026-12-26 |
 | [025-steady-60-frames-a-second.md](025-steady-60-frames-a-second.md) | A Steady 60 Frames a Second on Android | Proposed | 2026-12-26 |
 | [026-graphics-levels.md](026-graphics-levels.md) | Graphics Levels | Proposed | 2026-12-26 |
+| [027-folders-by-feature.md](027-folders-by-feature.md) | Folders by Feature | Accepted | 2026-12-26 |
 
 Start new records from [000-template.md](000-template.md).
 

@@ -1,11 +1,11 @@
 extends GutTest
 ## The menus: switches save, the picker picks the right dump, and the curtain swaps scenes once.
 
-const _SETTINGS: PackedScene = preload("res://game/ui/settings_panel.tscn")
-const _HELP: PackedScene = preload("res://game/ui/help_panel.tscn")
-const _PICKER: PackedScene = preload("res://game/ui/dump_picker.tscn")
+const _SETTINGS: PackedScene = preload("res://game/ui/menus/settings_panel.tscn")
+const _HELP: PackedScene = preload("res://game/ui/menus/help_panel.tscn")
+const _PICKER: PackedScene = preload("res://game/ui/menus/dump_picker.tscn")
 ## A small scene to change to, with nothing in it that needs the game.
-const _SMALL_SCENE: String = "res://game/ui/help_panel.tscn"
+const _SMALL_SCENE: String = "res://game/ui/menus/help_panel.tscn"
 
 
 func before_all() -> void:
