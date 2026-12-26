@@ -18,15 +18,17 @@ The user wants a polished, replayable game on their phone, with a menu, before t
 - **Playing on:** Once the core is out, the player may keep tapping to save the toilet, or leave with the win.
 - **Dumps:** Twelve named piles are listed as plain data in `game/rules/dumps.gd`. Each has a random seed, a number of taps, a target for spare taps, and a beam height and reach. They run from easy to hard, using a mix of these.
 - **Surprise pile:** A random pile that can be played for as long as you like. It saves no stars.
+- **One at a time:** A dump opens once every dump before it is beaten. One that already has stars stays open. The Surprise Pile is always open.
 - **Stars:** One each for getting the core out, having enough taps left, and saving the toilet. They need a win, and each is kept once earned.
-- **Saved on the phone:** The stars for each dump, the dump to continue from, whether the help has been seen, and switches for music, sound, shake, vibration and festive decorations. Nothing else.
+- **Saved on the phone:** The stars for each dump, whether the help has been seen, the crew chats already heard (ADR 024, the ship as home), and switches for music, sound, shake, vibration and festive decorations. Nothing else.
 - **Bad save file:** A missing or damaged file, or a value of the wrong kind, falls back to the starting value.
 
 ## Rationale
 
 - **Seeds before saved piles:** A seed is quick to make and good enough to play. The same seed can settle slightly differently each time, which is why ADR 018 still plans saved piles.
 - **Toilet for the third star:** Everyone understands "save the golden toilet". The big group star needs piles that open without a big group, and random piles cannot promise that.
-- **Everything open from the start:** Nothing is locked, so the game can be handed to someone else at any point.
+- **One at a time, not all open:** At first every dump could be picked. The crew's chats (ADR 024, the ship as home) then made no sense, because the player could not tell which dump they were about.
+- **What is open is worked out from the stars:** Nothing more needs saving, so it can never disagree with them. The game used to save which dump to continue from, and no longer does.
 
 ## Consequences
 

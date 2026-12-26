@@ -1,6 +1,7 @@
 class_name FxLens
 extends CanvasLayer
-## Bends the finished picture around black holes and shockwaves. It costs nothing while idle.
+## Bends the finished picture around black holes and shockwaves. It costs nothing while idle,
+## and only High graphics has it.
 
 const _MOST: int = 4
 const _WAVE_TIME: float = 0.5
@@ -39,6 +40,10 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
+	if not Graphics.look().ripples:
+		_used = 0
+		_cover.hide()
+		return
 	_smear *= exp(-9.0 * delta)
 	if _smear < 0.0015:
 		_smear = 0.0
@@ -60,6 +65,8 @@ func _process(delta: float) -> void:
 
 ## Splits the colours at the edges of the screen for a moment, away from a place in the pile.
 func smear(at: Vector3, amount: float) -> void:
+	if not Graphics.look().ripples:
+		return
 	_smear = maxf(_smear, amount)
 	_smear_from = _on_screen(at)
 

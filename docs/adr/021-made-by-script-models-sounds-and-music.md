@@ -16,6 +16,8 @@ The placeholder shapes and four simple sounds undersold the game. The approved l
 
 - **Models:** `tools/make_junk.py` builds each kind of junk in Blender and saves it in `game/junk/models/`. Each piece is one mesh, coloured by vertex, sharing one material.
 - **The captain:** `tools/make_captain.py` sculpts and draws the portraits of Captain Chuckaway in Blender, one for each mood, and saves them in `game/ui/captain/`.
+- **The rest of the crew:** Scripts in `tools/crew/` draw the portraits of Pip and Clause in the same way, for `game/ui/pip/` and `game/ui/clause/`. `tools/crew/slim.py` then turns them into the `.webp` files that the game loads. The moving models are covered by ADR 023 (moving crew characters).
+- **The ship:** Scripts in `tools/ship/` draw the hull and the five rooms, for `game/ship/pictures/` (ADR 024, the ship as home).
 - **Separate collision shapes:** The simple shapes in each junk file still decide the physics. The detailed model is only for looks and must match them closely.
 - **Sounds and music:** Python scripts in `tools/` make every sound and track from scratch. The game plays them through one place, `game/audio/sound.gd`.
 - **Fonts:** Lilita One and Fredoka, both under the SIL Open Font Licence, kept beside their licence files.

@@ -27,7 +27,8 @@ func dress(look: Dictionary, shape: StringName = &"") -> void:
 	if shape:
 		multimesh = FxShapes.swarm(shape)
 	for key: String in look:
-		paint.set_shader_parameter(key, look[key])
+		# Lower graphics have fewer bits.
+		paint.set_shader_parameter(key, look[key] * Graphics.look().sparks if key == "amount" else look[key])
 	show_age(-1.0)
 	show()
 

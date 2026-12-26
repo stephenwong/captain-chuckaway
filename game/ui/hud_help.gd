@@ -18,6 +18,8 @@ var _is_leaving: bool = false
 var _piece: JunkBody
 
 @onready var _game: Game = owner as Game
+@onready var _face: TextureRect = $HelpFace
+@onready var _words: Label = $HelpPill/Words
 
 
 func _ready() -> void:
@@ -25,10 +27,19 @@ func _ready() -> void:
 
 
 func start() -> void:
+	_show_teacher(CaptainTalk.find_face(&"pip", CrewLines.hint(&"hint_tap").mood))
 	modulate.a = 0.0
 	show()
 	set_process(true)
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.4).set_delay(0.6)
+
+
+## Pip teaches. Until she has a portrait, the captain says his own words.
+func _show_teacher(pip: Texture2D) -> void:
+	if pip == null:
+		return
+	_face.texture = pip
+	_words.text = CrewLines.hint(&"hint_tap").words
 
 
 func finish() -> void:

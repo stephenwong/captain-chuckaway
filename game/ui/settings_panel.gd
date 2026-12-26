@@ -10,9 +10,14 @@ const _SWITCHES: Array[Array] = [
 	["vibration_on", "Vibration", preload("res://game/ui/panel_icon_vibration.svg"), Color("1f9a5b")],
 	["festive_on", "Festive", preload("res://game/ui/panel_icon_festive.svg"), Color("ee4260")],
 ]
+## In the order of Graphics.Level.
+const _LEVELS: Array[String] = ["Low", "Medium", "High"]
 const _BUTTON_HEIGHT: float = 150.0
+const _LIGHT_UP: float = 0.1
 
 var _toggles: Dictionary[String, ToggleRow] = {}
+var _graphics: ChoiceRow = ChoiceRow.create(
+	"Graphics", preload("res://game/ui/panel_icon_graphics.svg"), Color("12a5b5"), _LEVELS)
 var _reset := ToyButton.new()
 var _confirm := HBoxContainer.new()
 var _question := Label.new()
@@ -28,6 +33,8 @@ func _build() -> void:
 		row.toggled.connect(_on_switched.bind(switch[0]))
 		_toggles[switch[0]] = row
 		_rows.add_child(row)
+	_graphics.picked.connect(_on_level_picked)
+	_rows.add_child(_graphics)
 	_build_reset()
 
 
@@ -35,6 +42,7 @@ func _prepare() -> void:
 	var script: GDScript = Settings
 	for key: String in _toggles:
 		_toggles[key].set_on(script.get(key))
+	_graphics.choose(Settings.graphics)
 	_ask(false)
 
 
@@ -58,6 +66,13 @@ func _on_switched(is_on: bool, key: String) -> void:
 			_shiver()
 		"vibration_on" when is_on:
 			ToyButton.buzz(120)
+
+
+func _on_level_picked(level: int) -> void:
+	Settings.graphics = level as Graphics.Level
+	Settings.save()
+	# The button lights up first, because a new level holds the picture up for a moment.
+	get_tree().create_timer(_LIGHT_UP, true, false, true).timeout.connect(Graphics.apply.bind(get_tree()))
 
 
 ## Asks one part at a time, because nothing can be added to the scene during a propagate_call.
@@ -104,18 +119,21 @@ func _ask(is_asking: bool) -> void:
 	var stars: int = Settings.star_count()
 	_reset.visible = not is_asking
 	_confirm.visible = is_asking
-	_reset.disabled = stars == 0
+	# The first chat is heard before any star is won.
+	_reset.disabled = stars == 0 and Settings.heard.is_empty()
 	_question.text = "You have %d star%s" % [stars, "" if stars == 1 else "s"]
 	if is_asking:
 		_question.text = "Lose all %d star%s for good?" % [stars, "" if stars == 1 else "s"]
+		if stars == 0:
+			_question.text = "Forget the crew's chats?"
 	elif stars == 0:
 		_question.text = "No stars yet. Go and win some!"
 
 
 func _reset_stars() -> void:
 	Settings.stars.clear()
+	Settings.heard.clear()
 	# The next player starts from the beginning, help included.
-	Settings.dump = 0
 	Settings.seen_help = false
 	Settings.save()
 	_ask(false)

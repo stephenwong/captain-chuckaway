@@ -1,6 +1,6 @@
 class_name Title
 extends Node3D
-## The first screen: the game's name, Play and the other menus.
+## The first screen: the game's name, Play, which leads to the ship, and the other menus.
 
 ## The same view as in the game, so that the backdrop fills the screen in the same way.
 const _DISTANCE: float = 18.0
@@ -41,11 +41,16 @@ var _risen: float = 1.0
 @onready var _settings: SettingsPanel = %SettingsPanel
 
 
-func _ready() -> void:
+## The settings come first, because the letters and the sky look at them as soon as they are ready.
+func _enter_tree() -> void:
 	Settings.load_all()
+
+
+func _ready() -> void:
+	Ship.remember_count()
 	# Everything here is moved once a frame, not by physics.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	(%Backdrop as Backdrop).show_theme(Dumps.ALL[_next_dump()].theme)
+	(%Backdrop as Backdrop).show_theme(Dumps.ALL[mini(Story.chapters(), Dumps.ALL.size() - 1)].theme)
 	_play.pressed.connect(_on_play)
 	(%Dumps as Button).pressed.connect(_show_panel.bind(_picker))
 	(%Surprise as Button).pressed.connect(_start.bind(Dumps.SURPRISE))
@@ -91,17 +96,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toys.poke(_camera, touch.position)
 
 
-## The dump that Play starts.
-func _next_dump() -> int:
-	return clampi(Settings.dump, 0, Dumps.ALL.size() - 1)
-
-
 func _show_progress() -> void:
-	var dump: int = _next_dump()
-	var has_progress: bool = dump > 0 or Settings.star_count() > 0
+	var dump: int = Story.next_dump()
+	var has_progress: bool = dump != 0 or Settings.star_count() > 0
 	(%Stars as Label).text = "%d / %d" % [Settings.star_count(), Dumps.ALL.size() * 3]
 	var next: Label = %Next
-	next.text = "Dump %d: %s" % [dump + 1, Dumps.named(dump)]
+	next.text = Dumps.named(dump) if dump == Dumps.SURPRISE else "Dump %d: %s" % [dump + 1, Dumps.named(dump)]
 	next.visible = has_progress
 	_word.offset_bottom = -74.0 if has_progress else -16.0
 
@@ -116,21 +116,29 @@ func _lower_icon(button: Button) -> void:
 
 
 func _on_play() -> void:
-	if Settings.seen_help:
-		_start(_next_dump())
+	if Curtain.home != Curtain.TITLE:
+		_leave(Curtain.home)
+	elif Settings.seen_help:
+		_start(Story.next_dump())
 	else:
 		_is_on_the_way = true
 		_show_panel(_help)
 
 
 func _start(dump: int) -> void:
+	if _leave(Curtain.GAME):
+		Game.choose(dump)
+
+
+## Returns false if it is too soon to go.
+func _leave(scene: String) -> bool:
 	# The curtain ignores a new scene while it is still opening on this one.
 	if _is_leaving or Curtain.is_running():
-		return
+		return false
 	_is_leaving = true
 	_toys.collapse()
-	Game.choose(dump)
-	Curtain.go(Curtain.GAME)
+	Curtain.go(scene)
+	return true
 
 
 func _show_panel(panel: Control) -> void:
@@ -152,7 +160,7 @@ func _on_closed(panel: Control) -> void:
 	Settings.save()
 	# The first ever press of Play stops here to explain the game, then carries on.
 	if _is_on_the_way:
-		_start(_next_dump())
+		_start(Story.next_dump())
 
 
 ## Drifts slowly around the middle of the view.

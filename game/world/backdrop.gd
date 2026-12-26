@@ -70,11 +70,15 @@ func _ready() -> void:
 	_make_dome()
 	apply_festive()
 	show_theme(0)
+	# Every screen has a backdrop. This runs later in the same frame, once the whole screen is there
+	# and the title has read the settings.
+	Graphics.apply.call_deferred(get_tree())
 
 
 func _process(delta: float) -> void:
 	_follow_camera()
-	if _flash <= 0.0:
+	# The unseen flash lasts until the curtain opens, so that it is sure to be drawn.
+	if _flash <= 0.0 or Curtain.is_shut():
 		return
 	_flash = maxf(_flash - delta * (0.6 + _flash * 5.0), 0.0)
 	_show_flash()
@@ -181,9 +185,6 @@ func _make_world() -> void:
 
 
 func _make_lights() -> void:
-	# Phones start with small hard shadows. Soft ones make the toys look much more real.
-	RenderingServer.directional_shadow_atlas_set_size(4096, true)
-	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
 	_key.rotation_degrees = Vector3(-50, -6, 0)
 	_key.light_energy = _KEY_ENERGY
 	_key.light_angular_distance = 1.0

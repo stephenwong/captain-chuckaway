@@ -1,6 +1,6 @@
 class_name DumpPicker
 extends PanelSheet
-## Every dump as a coloured tile with the stars earned there. All of them can be played.
+## Every dump as a coloured tile with the stars earned there. Those still to come are locked.
 
 ## The player chose a dump, or Dumps.SURPRISE.
 signal picked(index: int)
@@ -62,7 +62,8 @@ func _prepare() -> void:
 	_has_picked = false
 	_count.text = "%d of %d" % [Settings.star_count(), Dumps.ALL.size() * 3]
 	for dump: int in _tiles:
-		_tiles[dump].set_current(dump == Settings.dump)
+		_tiles[dump].disabled = not Story.is_open(dump)
+		_tiles[dump].set_current(dump == Story.next_dump())
 	_show_current.call_deferred()
 
 
@@ -74,8 +75,7 @@ func _entering() -> Array[Control]:
 
 func _show_current() -> void:
 	_scroll.scroll_vertical = 0
-	if Settings.dump in _tiles:
-		_scroll.ensure_control_visible(_tiles[Settings.dump])
+	_scroll.ensure_control_visible(_tiles[Story.next_dump()])
 
 
 func _pick(dump: int) -> void:

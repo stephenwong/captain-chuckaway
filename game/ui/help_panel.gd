@@ -1,13 +1,13 @@
 class_name HelpPanel
 extends PanelSheet
-## The captain shows how to play in three acted-out steps. Swipe or press Next to go on.
+## Pip shows how to play in three acted-out steps. Swipe or press Next to go on.
 
 const _STEPS: Array[String] = [
 	"Tap 3 or more matching pieces that touch",
 	"Pull the glowing core down through the hatch",
 	"Bonus: pull the golden toilet into the beam",
 ]
-## What the captain adds to each step. The useful part comes first, then the bragging.
+## What the captain adds to each step if Pip has no portraits. The useful part comes first, then the bragging.
 const _TALK: Array[String] = [
 	"Glowing junk is ready.\nDull junk isn't. I threw\nit all in here myself!",
 	"Hold a group to see which way it pulls. The arrow was my idea.",
@@ -22,7 +22,9 @@ var _page: int = 0
 var _stage := PanelStage.new()
 var _number := Label.new()
 var _words := Label.new()
-var _captain := CaptainTalk.new()
+var _talk := CaptainTalk.new()
+var _pip: Array[Texture2D] = CaptainTalk.faces_of(&"pip")
+var _has_pip: bool = not _pip.is_empty()
 var _dots := PanelDots.new()
 var _next := ToyButton.new()
 var _touch_from := Vector2.INF
@@ -41,11 +43,11 @@ func _build() -> void:
 	_rows.add_child(_make_step())
 	_dots.setup(_STEPS.size())
 	_rows.add_child(_dots)
-	_captain.custom_minimum_size.y = 340
-	_captain.font_size = 44
+	_talk.custom_minimum_size.y = 340
+	_talk.font_size = 44
 	# The button hides the cut-off edge of the picture.
-	_captain.sink = 30.0
-	_rows.add_child(_captain)
+	_talk.sink = 30.0
+	_rows.add_child(_talk)
 	_next.custom_minimum_size.y = 170
 	_next.theme_type_variation = &"GoButton"
 	_next.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -59,7 +61,7 @@ func _build() -> void:
 
 func _prepare() -> void:
 	_show_page(0)
-	_captain.pop_up(0.45)
+	_talk.pop_up(0.45)
 
 
 func close() -> void:
@@ -99,7 +101,7 @@ func _turn_page(way: int) -> void:
 	if page == _page:
 		return
 	_show_page(page)
-	_captain.go_on()
+	_talk.go_on()
 	if _turn != null:
 		_turn.kill()
 	_turn = create_tween().set_ignore_time_scale().set_parallel()
@@ -115,7 +117,11 @@ func _show_page(page: int) -> void:
 	_page = page
 	_number.text = str(page + 1)
 	_words.text = _STEPS[page]
-	_captain.set_talk(_TALK[page], _MOODS[page])
+	if _has_pip:
+		var line: Dictionary = CrewLines.hint("help_%d" % (page + 1))
+		_talk.set_talk(line.words, line.mood, line.who)
+	else:
+		_talk.set_talk(_TALK[page], _MOODS[page])
 	_dots.show_page(page)
 	_stage.play(page)
 	var is_last: bool = page == _STEPS.size() - 1

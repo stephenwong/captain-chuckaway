@@ -11,11 +11,16 @@ const _EDGE: int = 30
 const _BANNER_GAP: float = 46.0
 ## The curtain is still opening for this long, so nothing would be seen.
 const _CURTAIN_TIME: float = 0.4
+## The captain talks for this long before a dump, unless the player starts first.
+const _INTRO_TIME: float = 3.0
 const _CREAM := Color("fff4df")
 ## Burst colours behind the banners, by how long the chain is. Cyan is only for the core and gold only for the toilet.
 const _CHAIN_COLOURS: Array[Color] = [Color("ff8a2b"), Color("ff4f7a"), Color("9b5cff"), Color("3f7bff")]
 const _CORE := Color("6ff0ff")
 const _GOLD := Color("ffd23c")
+
+## Results shown since the app opened, so the crew do not repeat themselves.
+static var _results: int = 0
 
 var _dump: int = Dumps.SURPRISE
 var _spare_taps: int = 0
@@ -23,8 +28,11 @@ var _taps_left: int = -1
 var _is_core_out: bool = false
 ## The stars this dump already had before this try.
 var _old_stars: int = 0
+## True when the big button on the results leads to the ship and not to the next pile.
+var _is_going_home: bool = false
 var _fade: Tween
 var _menu_fade: Tween
+var _intro_move: Tween
 
 @onready var _margins: MarginContainer = %Margins
 @onready var _play: Control = %Play
@@ -35,6 +43,8 @@ var _menu_fade: Tween
 @onready var _sparks: UiConfetti = %Sparks
 @onready var _group: GroupPill = %GroupPill
 @onready var _help: HelpHint = %Help
+@onready var _intro: Control = %Intro
+@onready var _intro_words: Label = $Intro/Pill/Words
 @onready var _menu: Control = %Menu
 @onready var _settings: SettingsPanel = %SettingsPanel
 @onready var _result: ResultCard = %Result
@@ -48,22 +58,29 @@ func _ready() -> void:
 		button.pressed.connect(replay_pressed.emit)
 	for button: Button in [%Home, %HomeAgain]:
 		button.pressed.connect(home_pressed.emit)
-	(%Next as Button).pressed.connect(next_pressed.emit)
+	(%Next as Button).pressed.connect(func() -> void: (home_pressed if _is_going_home else next_pressed).emit())
 	(%OpenMenu as Button).pressed.connect(_open_menu)
 	(%CloseMenu as Button).pressed.connect(_close_menu)
 	(%OpenSettings as Button).pressed.connect(_open_settings)
 	_settings.closed.connect(_open_menu)
 	(%Leave as Button).pressed.connect(leave_pressed.emit)
 	for part: Control in [
-			_message_pill, %MenuCard, %Leave, %Next, %ReplayAgain, %HomeAgain, %OpenMenu, %Goals, %DumpTitle]:
+			_message_pill, _intro, %MenuCard, %Leave, %Next, %ReplayAgain, %HomeAgain, %OpenMenu, %Goals, %DumpTitle]:
 		_grow_from_middle(part)
 	get_viewport().size_changed.connect(_avoid_notches)
 	_avoid_notches()
 
 
+## The first touch ends the introduction, and still reaches whatever is under it.
+func _input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch != null and touch.pressed and _intro.visible:
+		_end_intro()
+
+
 ## The phone's back button steps back one screen at a time.
 func _notification(what: int) -> void:
-	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not is_node_ready():
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not is_node_ready() or Curtain.is_running():
 		return
 	if _result.visible:
 		home_pressed.emit()
@@ -81,7 +98,6 @@ func setup(title: String, dump: int, spare_taps: int, has_treasure: bool) -> voi
 	_dump = dump
 	_spare_taps = spare_taps
 	_old_stars = 0 if dump == Dumps.SURPRISE else Settings.stars_for(dump).count(true)
-	(%DumpName as PopText).pop(title, 0, _CURTAIN_TIME + 0.3)
 	(%DumpNumber as Label).text = "Dump %d" % (dump + 1)
 	(%DumpNumber as Label).visible = dump != Dumps.SURPRISE
 	_taps_goal.words = "Finish with %d taps left" % spare_taps
@@ -89,7 +105,34 @@ func setup(title: String, dump: int, spare_taps: int, has_treasure: bool) -> voi
 	_toilet_goal.visible = has_treasure
 	if not Settings.seen_help or (dump == 0 and not Settings.stars_for(0)[0]):
 		_help.start()
-	_come_in()
+	_introduce(CrewLines.before(dump, _help.visible))
+	_come_in(title)
+
+
+func _introduce(line: Dictionary) -> void:
+	if line.is_empty():
+		return
+	# A slow phone could use up all of his time behind the curtain.
+	while Curtain.is_shut():
+		await get_tree().process_frame
+	($Intro/Face as TextureRect).texture = CaptainTalk.find_face(line.who, line.mood)
+	# The last two words stay together, so that neither is left alone on a line.
+	var words: String = line.words
+	_intro_words.text = words.left(words.rfind(" ")) + "\u00a0" + words.get_slice(" ", words.get_slice_count(" ") - 1)
+	_intro.modulate.a = 0.0
+	_intro.show()
+	_intro_move = create_tween()
+	_intro_move.tween_property(_intro, "modulate:a", 1.0, 0.12).set_delay(_CURTAIN_TIME + 0.3)
+	_intro_move.parallel().tween_property(_intro, "scale", Vector2.ONE, 0.4).from(Vector2.ONE * 0.6) \
+		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK).set_delay(_CURTAIN_TIME + 0.3)
+	_intro_move.tween_callback(_end_intro).set_delay(_INTRO_TIME)
+
+
+func _end_intro() -> void:
+	_intro_move.kill()
+	_intro_move = create_tween()
+	_intro_move.tween_property(_intro, "modulate:a", 0.0, 0.2)
+	_intro_move.tween_callback(_intro.hide)
 
 
 ## The group under the finger, such as 6 and "crate". A count of 0 means nothing is pressed.
@@ -181,10 +224,13 @@ func hide_play() -> void:
 	_menu.hide()
 	get_tree().paused = false
 	_help.hide()
+	_intro.hide()
 
 
-## Stars are core out, enough taps left and toilet saved.
-func show_result(run: LevelRun, stars: Array[bool], biggest_group: int, has_next: bool) -> void:
+## Stars are core out, enough taps left and toilet saved. Has stayed means tapping on after the core was safe.
+func show_result(
+		run: LevelRun, stars: Array[bool], biggest_group: int, has_next: bool, is_flushed: bool, has_stayed: bool
+) -> void:
 	hide_play()
 	hide_banner()
 	var new_stars: int = 0
@@ -192,7 +238,26 @@ func show_result(run: LevelRun, stars: Array[bool], biggest_group: int, has_next
 	if _dump != Dumps.SURPRISE:
 		new_stars = Settings.stars_for(_dump).count(true) - _old_stars
 		missing = 3 - Settings.stars_for(_dump).count(true)
-	_result.present(run, stars, biggest_group, has_next, new_stars, missing)
+	var line: Dictionary = _pick_line(run, stars, biggest_group, is_flushed, has_stayed)
+	# The story is told on the ship, so a new core goes there first.
+	_is_going_home = _is_new_core(run)
+	_result.present(run, stars, biggest_group, has_next, _is_going_home, new_stars, missing, line)
+
+
+## A core stays news until the ship has told its part of the story, however often its dump is played again.
+## It is never news without a ship to go and look at.
+func _is_new_core(run: LevelRun) -> bool:
+	return run.won and _dump != Dumps.SURPRISE and Curtain.home == Curtain.SHIP \
+		and Story.has_new_chapter(Story.chapters(), Settings.heard)
+
+
+## What one of the crew says about this try.
+func _pick_line(
+		run: LevelRun, stars: Array[bool], biggest_group: int, is_flushed: bool, has_stayed: bool
+) -> Dictionary:
+	_results += 1
+	return CrewLines.result(
+		run, stars, biggest_group, is_flushed, has_stayed, _is_new_core(run), Story.beaten_count(), _results - 1)
 
 
 func hide_banner() -> void:
@@ -264,12 +329,16 @@ func _open_settings() -> void:
 	_settings.open()
 
 
-## The cards at the top and the name at the bottom arrive one after another.
-func _come_in() -> void:
+## The cards at the top and the name at the bottom arrive one after another, once the curtain lets them be seen.
+func _come_in(title: String) -> void:
 	var parts: Array[Control] = [_taps, %Goals, %OpenMenu, %DumpTitle]
+	for part: Control in parts:
+		part.modulate.a = 0.0
+	while Curtain.is_shut():
+		await get_tree().process_frame
+	(%DumpName as PopText).pop(title, 0, _CURTAIN_TIME + 0.3)
 	for i: int in parts.size():
 		var part: Control = parts[i]
-		part.modulate.a = 0.0
 		var come: Tween = create_tween()
 		come.tween_interval(_CURTAIN_TIME + i * 0.09)
 		come.tween_property(part, "modulate:a", 1.0, 0.12)

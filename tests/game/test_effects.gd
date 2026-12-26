@@ -59,6 +59,15 @@ func test_many_blasts_at_once_are_capped_and_all_go_away() -> void:
 	assert_eq(game.effects.get_child_count(), before)
 
 
+func test_effects_go_on_being_made_ready_until_the_curtain_opens() -> void:
+	Curtain._running = Curtain.new()
+	await wait_process_frames(FxWarmUp._FRAMES + 3)
+	assert_eq(game.camera.find_children("*", "FxWarmUp", false, false).size(), 1)
+	Curtain._running.free()
+	await wait_process_frames(FxWarmUp._FRAMES + 3)
+	assert_eq(game.camera.find_children("*", "FxWarmUp", false, false).size(), 0)
+
+
 func test_the_whole_pile_drains_away_at_the_end() -> void:
 	for body: JunkBody in game.pile.pieces():
 		body.linear_velocity = Vector3.ZERO

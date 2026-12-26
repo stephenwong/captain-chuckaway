@@ -1,12 +1,15 @@
 class_name PanelDumpTile
 extends ToyButton
 ## One dump to choose: its number, name, stars and a toy on a coloured tile.
+## A locked one is grey, with a padlock in place of the toy and the stars. It cannot be pressed.
 
 ## The face of a tile for each theme, close to the colour of its sky.
 const _FACES: Array[Color] = [Color("5a55dc"), Color("1a7fa6"), Color("de5a44"), Color("b23a9c")]
 const _SURPRISE := Color("2a9d6a")
 ## The same orange as the Play button, which starts this dump.
 const _NEXT_EDGE := Color("ff9d0a")
+const _LOCKED := Color("8d8ba6")
+const _LOCK: Texture2D = preload("res://game/ui/panel_icon_lock.svg")
 const _STAR: Texture2D = preload("res://game/ui/panel_icon_star.svg")
 const _STAR_ON := Color("ffd23f")
 const _NARROWEST: float = 200.0
@@ -73,6 +76,8 @@ func _draw() -> void:
 		return
 	var is_surprise: bool = _dump == Dumps.SURPRISE
 	var face: Color = _SURPRISE if is_surprise else _FACES[Dumps.ALL[_dump].theme]
+	if disabled:
+		face = _LOCKED
 	if _is_current:
 		var edge := Rect2(Vector2.ZERO, size).grow(9.0 + 5.0 * _shine_amount)
 		draw_style_box(PanelPaint.box(_NEXT_EDGE, 62), edge)
@@ -86,12 +91,15 @@ func _draw() -> void:
 
 func _draw_dump(face: Color) -> void:
 	draw_style_box(PanelPaint.box(face.darkened(0.2), 36), Rect2(16, size.y - 100, size.x - 32, 70))
-	_draw_toy(_TOYS[_dump % _TOYS.size()], Vector2(size.x - 112, 98), 230)
+	if disabled:
+		draw_texture_rect(_LOCK, Rect2(size.x - 172, 42, 120, 120), false, Color(PanelSheet.PAPER, 0.85))
+	else:
+		_draw_toy(_TOYS[_dump % _TOYS.size()], Vector2(size.x - 112, 98), 230)
+		_draw_stars(Vector2(26, 130), 57, face)
 	var loud: Font = get_theme_font("font", "PlayButton")
 	var number: String = str(_dump + 1)
 	draw_string_outline(loud, Vector2(32, 116), number, HORIZONTAL_ALIGNMENT_LEFT, -1, 108, 22, face.darkened(0.5))
 	draw_string(loud, Vector2(32, 116), number, HORIZONTAL_ALIGNMENT_LEFT, -1, 108, PanelSheet.PAPER)
-	_draw_stars(Vector2(26, 130), 57, face)
 	_draw_name()
 
 

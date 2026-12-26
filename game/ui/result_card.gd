@@ -7,20 +7,24 @@ const _LOST := Color("ff9f6b")
 const _SHINE: ShaderMaterial = preload("res://game/ui/hud_shine.tres")
 const _CREAM := Color("fff4df")
 const _INK := Color("131a33")
+const _PLAY: Texture2D = preload("res://game/ui/hud_icon_play.svg")
+const _HOME: Texture2D = preload("res://game/ui/hud_icon_home.svg")
 const _BUTTONS_AT: float = 0.65
 const _STATS_AT: float = 0.6
 const _STARS_AT: float = 0.75
 const _STAR_GAP: float = 0.42
-## The captain only has something to say if there is this much room under the card.
+## The crew only have something to say if there is this much room under the card.
 const _LEAST_ROOM: float = 230.0
 const _MOST_ROOM: float = 440.0
 
+## Loaded with the game, so that Clause never holds up the results.
+var _faces: Array[Texture2D] = CaptainTalk.faces_of(&"clause")
 var _landed: int = 0
 var _shake: float = 0.0
 
 @onready var _centre: Control = %ResultCentre
 @onready var _title: PopText = %ResultTitle
-@onready var _captain: CaptainTalk = %ResultCaptain
+@onready var _talk: CaptainTalk = %ResultTalk
 @onready var _note: Label = %ResultText
 @onready var _picture: ResultPicture = %ResultPicture
 @onready var _rays: UiRays = %ResultRays
@@ -36,13 +40,18 @@ func _ready() -> void:
 
 
 ## New stars is how many were earned for the first time, and missing is how many are still to get.
+## Going home makes the big button lead to the ship. Line is what one of the crew says about it.
 func present(
-		run: LevelRun, stars: Array[bool], biggest_group: int, has_next: bool, new_stars: int, missing: int
+		run: LevelRun, stars: Array[bool], biggest_group: int, has_next: bool, is_going_home: bool,
+		new_stars: int, missing: int, line: Dictionary
 ) -> void:
 	var is_perfect: bool = stars.count(true) == 3
 	_title.colour = _WON if run.won else _LOST
 	_note.text = _describe(run, stars.count(true), new_stars, missing)
-	_pick_main_button(has_next)
+	_pick_main_button(has_next or is_going_home)
+	_buttons[0].text = "Take it home" if is_going_home else "Next pile"
+	(_buttons[0].get_node("Icon") as TextureRect).texture = _HOME if is_going_home else _PLAY
+	_buttons[2].visible = not is_going_home
 	_picture.start(run.won, run.treasure_saved)
 	_rays.visible = run.won
 	_rays.colour = Color("ffa52e") if is_perfect else Color("7f8dff")
@@ -64,7 +73,7 @@ func present(
 	(%StatChain as ResultStat).count_to(run.best_chain, _STATS_AT + 0.15)
 	(%StatGroup as ResultStat).count_to(biggest_group, _STATS_AT + 0.3)
 	_show_buttons()
-	_let_captain_talk.call_deferred(run.won, after + 0.35)
+	_let_someone_talk.call_deferred(line, after + 0.35)
 	var cheer: Tween = create_tween()
 	cheer.tween_interval(0.25)
 	cheer.tween_callback(Sound.win if run.won else Sound.lose)
@@ -73,17 +82,13 @@ func present(
 		cheer.tween_callback(_celebrate)
 
 
-## The captain takes the credit for a win, and none of the blame for a loss.
-func _let_captain_talk(has_won: bool, wait: float) -> void:
+func _let_someone_talk(line: Dictionary, wait: float) -> void:
 	var card: Control = _centre.get_child(0)
 	var room: float = size.y - card.position.y - card.size.y
 	if room < _LEAST_ROOM:
 		return
-	_captain.offset_top = -minf(room, _MOST_ROOM)
-	if has_won:
-		_captain.say("Exactly as I planned. Write that down.", &"smug", wait)
-	else:
-		_captain.say("I meant to do that.", &"sheepish", wait)
+	_talk.offset_top = -minf(room, _MOST_ROOM)
+	_talk.say(line.words, line.mood, wait, line.who)
 
 
 func _describe(run: LevelRun, count: int, new_stars: int, missing: int) -> String:

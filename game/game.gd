@@ -365,15 +365,13 @@ func _show_result() -> void:
 	_keep_stars()
 	# An unkind surprise pile can be swapped for another one, even after a loss.
 	var can_go_on: bool = Dumps.has_next(dump) and (run.won or dump == Dumps.SURPRISE)
-	hud.show_result(run, run.stars(_spare_taps), _biggest_group, can_go_on)
+	hud.show_result(run, run.stars(_spare_taps), _biggest_group, can_go_on, _is_flushed, _stayed)
 
 
 ## Saves what has been earned so far, even if the player goes before the end.
 func _keep_stars() -> void:
 	if dump == Dumps.SURPRISE or not run.won:
 		return
-	if dump == Settings.dump and Dumps.has_next(dump):
-		Settings.dump = dump + 1
 	Settings.earn(dump, run.stars(_spare_taps))
 
 
@@ -461,22 +459,26 @@ func _find_cluster(among: Array[Array], piece: JunkBody) -> Array:
 	return []
 
 
+## The next dump may be chosen already while the curtain closes, so nothing more is saved from then on.
 func _go_home() -> void:
+	if Curtain.is_running():
+		return
 	_keep_stars()
-	Curtain.go(Curtain.TITLE)
+	Curtain.go(Curtain.home)
 
 
 func _replay() -> void:
+	if Curtain.is_running():
+		return
 	_keep_stars()
 	_is_replay = true
 	Curtain.go(Curtain.GAME)
 
 
 func _play_next() -> void:
-	if dump != Dumps.SURPRISE:
-		Settings.dump = mini(dump + 1, Dumps.ALL.size() - 1)
-		Settings.save()
-	choose(dump if dump == Dumps.SURPRISE else Settings.dump)
+	if Curtain.is_running():
+		return
+	choose(Story.dump_after(dump))
 	Curtain.go(Curtain.GAME)
 
 

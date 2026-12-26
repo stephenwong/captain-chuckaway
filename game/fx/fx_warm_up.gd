@@ -29,6 +29,9 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	# The curtain shows a new scene bit by bit, so these may not have been drawn yet.
+	if Curtain.is_shut():
+		return
 	_frames += 1
 	if _frames > _FRAMES:
 		queue_free()
