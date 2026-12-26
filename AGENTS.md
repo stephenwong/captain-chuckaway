@@ -6,6 +6,7 @@ Android 3D physics puzzle built with Godot 4.8: implode matching junk to drop a 
 
 Needs Godot 4.8 on the PATH as `godot`, and Python 3.
 
+- **Step by step:** `docs/runbook/` has every job in full: setting up, testing, taking pictures, phone builds, committing and fixing problems. Update it when a job changes.
 - **First run on a fresh clone:** `godot --headless --path . --import`
 - **Play it:** `godot --path .` (the mouse acts as a finger)
 - **On the owner's computer, use Windows Godot and not the one in WSL:** `tools/windows.sh` copies the game to `C:\code\captain-chuckaway` and runs it there on the graphics card. Never edit that copy.
@@ -14,7 +15,8 @@ Needs Godot 4.8 on the PATH as `godot`, and Python 3.
   - **Pictures:** `tools/windows.sh <script.gd>` runs a script that takes them.
   - **What it needs:** Godot 4.8, Java 17, the Android tools and the test signing key, all in `C:\code\tools\godot-4.8`.
 - **Game tests:** `godot --headless --path . -s addons/gut/gut_cmdln.gd` runs everything in `tests/game/`.
-- **Document checks:** `python3 -m unittest discover -s tests`
+- **Quick checks:** `tools/check.sh` looks for mistakes in the Python and GDScript files, then checks the documents. It takes about a second, so run it before the game tests (ADR 028, quick checks). It never changes a file, and neither tool may be used to reformat the code.
+- **Document checks alone:** `python3 -m unittest discover -s tests`
 - **Simulated games:** `tools/simulate.sh` plays 160 practice piles for each kind of simulated player, to check balance.
 - **Remaking the looks and sounds:** See `tools/AGENTS.md`. It is only needed to change them, since the finished files are in the project.
 - **Old packing game:** It is kept only on the `archive/packing-game` branch.
@@ -40,8 +42,9 @@ Needs Godot 4.8 on the PATH as `godot`, and Python 3.
 | `game/fx/` | Blasts, dust and other effects, and `looks.gd`, which makes the paints, glows and shapes that everything shares |
 | `game/ui/` | Shared parts such as buttons, `curtain.gd`, which swaps scenes, `menu_screen.gd`, which the title and the ship are built on, and `safe_area.gd`, which keeps clear of the camera hole. `hud/` is for during a dump, `results/` for after it, `menus/` for panels, `talk/` for speech bubbles, and `icons/` and `theme/` serve them all |
 | `game/audio/` | Sound and music, all played through `sound.gd` |
+| `docs/` | `runbook/` for how to do each job, `adr/` for why things are the way they are, and `images/` for the README. Godot skips this folder |
 | `tests/` | Document checks in Python, with the game's own tests in `tests/game/` |
-| `tools/` | Scripts that make the art, sound and music, plus `windows.sh` and `simulate.sh` |
+| `tools/` | Scripts that make the art, sound and music, plus `windows.sh`, `check.sh` and `simulate.sh` |
 
 ## Writing Code
 
